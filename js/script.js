@@ -96,9 +96,9 @@ $(document).ready(function () {
   var MAX_DT = 0.05; // 한 프레임 시간 상한(초) — 탭을 다녀와도 폭주하지 않게
 
   // 평소 떠다님 (예전 CSS floatA~C · slideA~D 와 같은 크기)
-  var FLOAT_MOVE = 12; // 떠다니는 거리 (Figma px)
-  var FLOAT_TURN = 2; // 기우는 각도 (도)
-  var FLOAT_SIZE = 0.02; // 커졌다 작아지는 비율
+  var FLOAT_MOVE = 13.2; // 떠다니는 거리 (Figma px)
+  var FLOAT_TURN = 2.2; // 기우는 각도 (도)
+  var FLOAT_SIZE = 0.022; // 커졌다 작아지는 비율
   var FLOAT_SPEED = 0.5; // 빠르기 (작을수록 느림)
 
   // 녹아 붙기 (합체) — 방울끼리 고무줄처럼 이어지는 힘 (7번)

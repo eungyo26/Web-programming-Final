@@ -1,0 +1,5 @@
+<svg width="723.065" height="237.551" viewBox="0 0 723.065 237.551" fill="none" xmlns="http://www.w3.org/2000/svg">
+<!-- state-default : navy 층 (위에 그려지는 도형에 가려진 부분은 mask 로 잘라 냄 — 색 층을 겹치면 Figma 그대로 보임 · 흰 빛 반사 자리는 자르지 않음 : 합쳐지면 빛 반사가 사라져도 구멍이 안 남) -->
+<defs><mask id="m1" maskUnits="userSpaceOnUse" x="0" y="0" width="723.065" height="237.551"><rect x="0" y="0" width="723.065" height="237.551" fill="white"/><g transform="translate(264.5 20.551)"><circle cx="99" cy="99" r="99" fill="black"/></g><g transform="translate(516.5 20.551)"><path d="M189.5 87C244.5 155.5 153.676 217 99 217C44.3238 217 0 168.423 0 108.5C0 48.5771 44.3238 0 99 0C153.676 0 134.5 18.5 189.5 87Z" fill="black"/></g></mask></defs>
+<g mask="url(#m1)"><g transform="translate(37.5 153.551)"><path d="M147.5 32.5C118.5 62 91.4493 65 73.5 65C55.5507 65 23 59 0 32.5C2 25.5 26 0 73.5 0C132 0 145.5 29 147.5 32.5Z" fill="#092142"/></g></g>
+</svg>

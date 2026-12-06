@@ -1,0 +1,454 @@
+/* =========================================================
+   A DROP of TIME — 김창열 회고전 인터랙티브 웹 포스터
+   style.css
+
+   ※ 크기 단위 : --u
+      Figma 프레임(1512 × 982)에서 1px 이 화면에서 몇 px 인지를 --u 에 담아 둠.
+      그래서 아래의 calc(숫자 * var(--u)) 의 숫자는 모두 Figma에서 읽은 px 값 그대로임.
+   ========================================================= */
+
+/* 웹폰트 (Figma에서 읽은 폰트)
+   - Hind Guntur : 큰 제목 · 작가명 (산세리프)
+   - Halant      : of · 태그라인 · 날짜 등 작은 글자 (세리프)
+   - Noto Sans KR : "김창열 회고전" — Figma 폰트 이름을 읽을 수 없어서 비슷한 고딕으로 임시 적용 */
+@import url("https://fonts.googleapis.com/css2?family=Halant:wght@400;600&family=Hind+Guntur:wght@500;600&family=Noto+Sans+KR:wght@400&display=swap");
+
+/* =========================================================
+   1. 화면 기본 : 스크롤 없음, 드래그 중 글자 · 이미지 선택 안 됨
+   ========================================================= */
+html,
+body {
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+  background: #000;
+  user-select: none; /* 수업 외 기능: 드래그할 때 글자가 파랗게 선택되지 않게 */
+}
+
+/* 정의용 SVG(goo 필터)는 화면에 자리를 차지하지 않게 */
+.goo-defs {
+  position: absolute;
+}
+
+/* =========================================================
+   2. 포스터 화면 (.stage) : 1512 : 982 비율 유지 + 화면 가운데
+      - 화면이 더 넓으면 높이에, 더 길쭉하면 너비에 맞춤 (남는 곳은 검은 띠)
+   ========================================================= */
+.stage {
+  /* 수업 외 기능: min() — 화면 비율이 달라도 1512 : 982 비율을 지키려고 씀 */
+  --u: min(calc(100vw / 1512), calc(100vh / 982));
+
+  position: absolute;
+  top: 0;
+  right: 0;
+  bottom: 0;
+  left: 0;
+  margin: auto;
+  width: calc(1512 * var(--u));
+  height: calc(982 * var(--u));
+  overflow: hidden;
+  background: #fff;
+}
+
+/* 방울 위에 마우스가 있으면 잡을 수 있다는 표시, 잡고 있으면 쥔 손 (script.js가 클래스를 붙임) */
+.stage.can-grab {
+  cursor: grab;
+}
+
+.stage.grabbing {
+  cursor: grabbing;
+}
+
+/* =========================================================
+   3. 레이어 순서 (아래 → 위)
+      물(.water) 0 → 방울(.drops, 안에 색깔별 슬롯 11개) 1 → 텍스트(.info) 2
+   ========================================================= */
+.water,
+.drops,
+.slot,
+.info {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+}
+
+/* 레이어 1 : 물 = 배경 (jquery.ripples가 이 배경을 물결로 굴절시킴) */
+.water {
+  z-index: 0;
+  background-image: url("../images/bg-water.png");
+  background-size: cover;
+  background-position: center;
+}
+
+/* 레이어 2 : 방울 (클릭 판정은 script.js가 좌표로 계산하므로 마우스는 통과) */
+.drops {
+  z-index: 1;
+  pointer-events: none;
+}
+
+/* 색깔별 슬롯 : 같은 색 도형끼리 goo 필터 → 가까워지면 녹아 붙고 멀어지면 목이 끊어짐 (레퍼런스 영상 방식)
+   (슬롯끼리의 위아래 순서는 index.html 에 적은 z-index 로 정함) */
+.slot {
+  filter: url(#goo);
+}
+
+/* 레이어 3 : 텍스트 (마우스는 통과 → 인터랙션을 막지 않음) */
+.info {
+  z-index: 2;
+  pointer-events: none;
+  color: #000;
+}
+
+/* =========================================================
+   4. 방울 덩어리 위치 · 크기 (Figma 좌표 그대로)
+      한 방울의 색면 조각들은 슬롯이 달라도 같은 클래스를 써서 똑같은 자리에 놓임
+   ========================================================= */
+.drop {
+  position: absolute;
+}
+
+/* 방울 안의 겹 : 전부 방울 크기에 꽉 차게 겹침 */
+.float,
+.body,
+.body img {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+}
+
+.drop-chain {
+  left: calc(0 * var(--u));
+  top: calc(78 * var(--u));
+  width: calc(712 * var(--u));
+  height: calc(552.878 * var(--u));
+}
+
+.drop-tr {
+  left: calc(1148 * var(--u));
+  top: calc(12 * var(--u));
+  width: calc(315.809 * var(--u));
+  height: calc(437.609 * var(--u));
+}
+
+/* 우상단 방울은 396 × 236 그림을 102.41도 돌려서 315 × 437 칸 가운데에 놓은 것 (Figma 그대로) */
+.drop-tr .body {
+  left: -12.71%;
+  top: 23.01%;
+  width: 125.43%;
+  height: 53.98%;
+  transform: rotate(102.41deg);
+}
+
+.drop-mid {
+  left: calc(759 * var(--u));
+  top: calc(448 * var(--u));
+  width: calc(290.295 * var(--u));
+  height: calc(412.989 * var(--u));
+}
+
+.drop-br {
+  left: calc(1239 * var(--u));
+  top: calc(619 * var(--u));
+  width: calc(277.638 * var(--u));
+  height: calc(397.299 * var(--u));
+}
+
+.drop-left {
+  left: calc(0 * var(--u));
+  top: calc(525 * var(--u));
+  width: calc(396.103 * var(--u));
+  height: calc(236.206 * var(--u));
+}
+
+/* =========================================================
+   5. 텍스트 (Figma 좌표 · 폰트 · 크기 · 자간 그대로)
+   ========================================================= */
+.info p,
+.info h1 {
+  position: absolute;
+  white-space: nowrap;
+}
+
+/* 큰 제목 "A DROP     TIME" — 가운데 빈칸 자리에 "of"가 들어감 (Figma처럼 띄어쓰기 그대로 유지) */
+.title-main {
+  left: calc(26 * var(--u));
+  top: 0;
+  font-family: "Hind Guntur", sans-serif;
+  font-weight: 600;
+  font-size: calc(220 * var(--u));
+  line-height: calc(305 * var(--u));
+  letter-spacing: calc(-4.4 * var(--u));
+  white-space: pre !important;
+}
+
+.title-of {
+  left: calc(810 * var(--u));
+  top: calc(1 * var(--u));
+  font-family: "Halant", serif;
+  font-weight: 400;
+  font-size: calc(174 * var(--u));
+  line-height: normal;
+}
+
+/* 작가명 — 하단 가장자리에 걸침 */
+.artist {
+  left: calc(26 * var(--u));
+  top: calc(719 * var(--u));
+  font-family: "Hind Guntur", sans-serif;
+  font-weight: 500;
+  font-size: calc(152 * var(--u));
+  line-height: calc(305 * var(--u));
+  letter-spacing: calc(7.6 * var(--u));
+}
+
+/* 작은 글자 공통 : Halant SemiBold 30px */
+.seoul,
+.korea,
+.tagline-1,
+.tagline-2,
+.time-dash,
+.time-pm,
+.time-am,
+.guide,
+.year,
+.date {
+  font-family: "Halant", serif;
+  font-weight: 600;
+  font-size: calc(30 * var(--u));
+  line-height: 1.07;
+}
+
+/* SEOUL / KOREA : 계단식 들여쓰기 */
+.seoul {
+  left: calc(26 * var(--u));
+  top: calc(232 * var(--u));
+}
+
+.korea {
+  left: calc(57 * var(--u));
+  top: calc(265 * var(--u));
+}
+
+/* 태그라인 두 줄 : 각자 정해진 칸 안에서 가운데 정렬 (Figma 그대로) */
+.tagline-1,
+.tagline-2 {
+  line-height: 1.03;
+  text-align: center;
+}
+
+.tagline-1 {
+  left: calc(517 * var(--u));
+  top: calc(232 * var(--u));
+  width: calc(335 * var(--u));
+}
+
+.tagline-2 {
+  left: calc(784 * var(--u));
+  top: calc(265 * var(--u));
+  width: calc(214 * var(--u));
+}
+
+/* 우상단 시간 : 계단식 */
+.time-dash {
+  left: calc(1360 * var(--u));
+  top: calc(223 * var(--u));
+}
+
+.time-pm {
+  left: calc(1389 * var(--u));
+  top: calc(223 * var(--u));
+}
+
+.time-am {
+  left: calc(1306 * var(--u));
+  top: calc(259 * var(--u));
+}
+
+/* 안내 문구 : 오른쪽 끝이 x = 1036 에 맞게 오른쪽 정렬 (1512 - 1036 = 476) */
+.guide {
+  right: calc(476 * var(--u));
+  top: calc(476 * var(--u));
+  line-height: 1.03;
+  text-align: right;
+}
+
+/* 하단 : 연도 · 전시명 · 기간 */
+.year {
+  left: calc(26 * var(--u));
+  top: calc(916 * var(--u));
+  line-height: normal;
+}
+
+.exhibition {
+  left: calc(670 * var(--u));
+  top: calc(925 * var(--u));
+  font-family: "Noto Sans KR", sans-serif; /* 임시 폰트 (위 @import 설명 참고) */
+  font-weight: 400;
+  font-size: calc(30 * var(--u));
+  line-height: 1; /* Figma 글상자 높이 30px 에 맞춤 */
+}
+
+.date {
+  left: calc(1372 * var(--u));
+  top: calc(916 * var(--u));
+  line-height: normal;
+}
+
+/* =========================================================
+   6. 텍스트 등장 (CSS만으로, 5초 안에 모두 끝남)
+      처음엔 투명 → 아래에서 10px 올라오며 나타나고 그대로 고정
+      제목 0.4s → 작가명 1.2s → 태그라인 · 안내 2.0s → 나머지 2.8s
+   ========================================================= */
+.fade {
+  animation: fadeUp 1s ease-out both;
+}
+
+.t1 {
+  animation-delay: 0.4s;
+}
+
+.t2 {
+  animation-delay: 1.2s;
+}
+
+.t3 {
+  animation-delay: 2s;
+}
+
+.t4 {
+  animation-delay: 2.8s;
+}
+
+@keyframes fadeUp {
+  from {
+    opacity: 0;
+    transform: translateY(calc(10 * var(--u)));
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+/* =========================================================
+   7. 방울의 느린 떠다님 (7-1)
+      거의 멈춘 듯 아주 느리게. 덩어리마다 움직임 · 시간 · 시작점을 다르게 해서 규칙적으로 안 보이게
+      (음수 delay = 처음부터 동작 중간에서 시작)
+      한 방울의 색면 조각들은 같은 클래스라서 슬롯이 달라도 똑같이 움직임
+   ========================================================= */
+.drop-chain .float {
+  animation: floatA 14s ease-in-out -3s infinite alternate;
+}
+
+.drop-tr .float {
+  animation: floatB 11s ease-in-out -7s infinite alternate;
+}
+
+.drop-mid .float {
+  animation: floatC 12.5s ease-in-out -2s infinite alternate;
+}
+
+.drop-br .float {
+  animation: floatA 9.5s ease-in-out -5s infinite alternate;
+}
+
+.drop-left .float {
+  animation: floatB 15.5s ease-in-out -9s infinite alternate;
+}
+
+@keyframes floatA {
+  0% {
+    transform: translate(0, 0) rotate(0deg) scale(1);
+  }
+  50% {
+    transform: translate(calc(12 * var(--u)), calc(-9 * var(--u))) rotate(1.5deg) scale(1.02);
+  }
+  100% {
+    transform: translate(calc(-8 * var(--u)), calc(14 * var(--u))) rotate(-2deg) scale(0.98);
+  }
+}
+
+@keyframes floatB {
+  0% {
+    transform: translate(0, 0) rotate(0deg) scale(1);
+  }
+  45% {
+    transform: translate(calc(-14 * var(--u)), calc(8 * var(--u))) rotate(-2.5deg) scale(0.99);
+  }
+  100% {
+    transform: translate(calc(10 * var(--u)), calc(-12 * var(--u))) rotate(2deg) scale(1.03);
+  }
+}
+
+@keyframes floatC {
+  0% {
+    transform: translate(0, 0) rotate(0deg) scale(1);
+  }
+  55% {
+    transform: translate(calc(9 * var(--u)), calc(13 * var(--u))) rotate(3deg) scale(1.02);
+  }
+  100% {
+    transform: translate(calc(-12 * var(--u)), calc(-6 * var(--u))) rotate(-1deg) scale(0.97);
+  }
+}
+
+/* =========================================================
+   8. 방울 안 색면의 미끄러짐 (7-2)
+      색면 레이어마다 다른 방향 · 주기로 테두리 안에서 살짝씩 움직임
+      (범위를 ±6~12px 로 작게 → 테두리 밖으로 크게 삐져나오지 않음)
+   ========================================================= */
+.slide1 {
+  animation: slideA 8s ease-in-out -1s infinite alternate;
+}
+
+.slide2 {
+  animation: slideB 10.5s ease-in-out -4s infinite alternate;
+}
+
+.slide3 {
+  animation: slideC 7s ease-in-out -2.5s infinite alternate;
+}
+
+.slide4 {
+  animation: slideD 12s ease-in-out -6s infinite alternate;
+}
+
+@keyframes slideA {
+  from {
+    transform: translate(calc(-7 * var(--u)), calc(4 * var(--u)));
+  }
+  to {
+    transform: translate(calc(9 * var(--u)), calc(-6 * var(--u)));
+  }
+}
+
+@keyframes slideB {
+  from {
+    transform: translate(calc(6 * var(--u)), calc(8 * var(--u)));
+  }
+  to {
+    transform: translate(calc(-8 * var(--u)), calc(-7 * var(--u)));
+  }
+}
+
+@keyframes slideC {
+  from {
+    transform: translate(calc(-5 * var(--u)), calc(-8 * var(--u)));
+  }
+  to {
+    transform: translate(calc(7 * var(--u)), calc(9 * var(--u)));
+  }
+}
+
+@keyframes slideD {
+  from {
+    transform: translate(calc(10 * var(--u)), calc(-4 * var(--u)));
+  }
+  to {
+    transform: translate(calc(-12 * var(--u)), calc(5 * var(--u)));
+  }
+}

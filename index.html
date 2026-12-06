@@ -1,0 +1,218 @@
+<!doctype html>
+<html lang="ko">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>A DROP of TIME — 김창열 회고전</title>
+    <!-- 탭 아이콘 없음 (없으면 브라우저가 favicon.ico를 찾다가 404 오류를 냄) -->
+    <link rel="icon" href="data:," />
+
+    <!--
+      ※ 실행 방법
+      물결 효과(jquery.ripples)는 WebGL로 배경 이미지를 읽어 오기 때문에,
+      파일을 더블클릭해서 file:// 로 열면 이미지 로딩이 막혀 물결이 안 보일 수 있음.
+      VS Code의 Live Server 같은 로컬 서버로 열 것. (index.html 우클릭 → Open with Live Server)
+    -->
+
+    <!-- 1. Reset CSS : 브라우저 기본 스타일 초기화 -->
+    <link rel="stylesheet" href="./style/reset.css" />
+    <!-- 2. Main CSS : 우리가 작성한 디자인 적용 -->
+    <link rel="stylesheet" href="./style/style.css" />
+    <!-- 3. jQuery Library : jQuery CDN 연결 -->
+    <script
+      src="https://code.jquery.com/jquery-4.0.0.js"
+      integrity="sha256-9fsHeVnKBvqh3FB2HYu7g2xseAZ5MlN6Kz/qnkASV8U="
+      crossorigin="anonymous"
+    ></script>
+    <!-- 4. 물결 라이브러리 jquery.ripples : 반드시 jQuery 다음에 연결 (교수님 사용 허락 받음) -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jquery.ripples/0.5.3/jquery.ripples.min.js"></script>
+    <!-- 5. My JavaScript : 우리가 작성한 스크립트 코드 연결 -->
+    <script src="./js/script.js" defer></script>
+  </head>
+  <body>
+    <!--
+      수업 외 기능: SVG goo 필터 (feGaussianBlur + feColorMatrix)
+      이유: 같은 색 도형끼리 흐릿하게 번지게 한 뒤(blur), 투명도 대비를 확 키워서(colorMatrix)
+            가까워진 도형이 물처럼 녹아 붙고, 멀어지면 목이 가늘어지다 끊어지게 하려고 씀. 화면에는 보이지 않는 정의용 SVG.
+    -->
+    <svg class="goo-defs" width="0" height="0" aria-hidden="true">
+      <filter id="goo">
+        <feGaussianBlur in="SourceGraphic" stdDeviation="6" result="blur" />
+        <feColorMatrix in="blur" mode="matrix" values="1 0 0 0 0  0 1 0 0 0  0 0 1 0 0  0 0 0 20 -8" />
+      </filter>
+    </svg>
+
+    <!-- 포스터 화면 : 1512 : 982 비율 (Figma 프레임 "완성"과 같은 비율, 남는 곳은 위아래·양옆 빈 띠) -->
+    <div class="stage">
+      <!-- 레이어 1 : 물 = 배경 (먹물 번짐 + 한자 격자). 여기에 jquery.ripples 적용 -->
+      <div class="water"></div>
+
+      <!--
+        레이어 2 : 방울 (레퍼런스 영상처럼 "색깔별로" 녹아 붙게 만든 구조)
+        - 방울 하나를 색면 레이어로 나눠서, 같은 색 레이어끼리 한 슬롯(.slot)에 모음
+        - 슬롯마다 goo 필터 → 방울끼리 가까워지면 파란 테두리는 테두리끼리, 남색은 남색끼리,
+          시안은 시안끼리 녹아서 하나의 덩어리가 되고, 멀어지면 목이 늘어났다 끊어짐
+        - 슬롯 순서(아래 → 위)는 각 방울의 Figma 레이어 순서를 모두 지키도록 정함
+        - 한 방울의 조각들은 클래스(drop-chain 등)가 같아서 같은 자리에 놓이고,
+          script.js가 매 순간 모두 똑같이 움직임
+        - 구조 : .drop(JS가 이동 · 크기) > .float(느린 떠다님) > .body > 색면 img (slide1~4 : 테두리 안에서 미끄러짐)
+      -->
+      <div class="drops">
+      <!-- 슬롯 1 : 파랑 — 방울 바깥 파란 테두리 -->
+      <div class="slot" style="z-index: 1">
+        <div class="drop drop-chain"><div class="float"><div class="body">
+          <img src="./images/drops/drop-chain-rim.svg" alt="" />
+        </div></div></div>
+        <div class="drop drop-tr"><div class="float"><div class="body">
+          <img src="./images/drops/drop-tr-rim.svg" alt="" />
+        </div></div></div>
+        <div class="drop drop-mid"><div class="float"><div class="body">
+          <img src="./images/drops/drop-mid-rim.svg" alt="" />
+        </div></div></div>
+        <div class="drop drop-br"><div class="float"><div class="body">
+          <img src="./images/drops/drop-br-rim.svg" alt="" />
+        </div></div></div>
+        <div class="drop drop-left"><div class="float"><div class="body">
+          <img src="./images/drops/drop-left-rim.svg" alt="" />
+        </div></div></div>
+      </div>
+
+      <!-- 슬롯 2 : 밝은 하늘 — 테두리 안쪽 얇은 밝은 고리 -->
+      <div class="slot" style="z-index: 2">
+        <div class="drop drop-tr"><div class="float"><div class="body">
+          <img src="./images/drops/drop-tr-light.svg" alt="" />
+        </div></div></div>
+        <div class="drop drop-left"><div class="float"><div class="body">
+          <img src="./images/drops/drop-left-light.svg" alt="" />
+        </div></div></div>
+      </div>
+
+      <!-- 슬롯 3 : 남색 -->
+      <div class="slot" style="z-index: 3">
+        <div class="drop drop-tr"><div class="float"><div class="body">
+          <img class="slide2" src="./images/drops/drop-tr-navy.svg" alt="" />
+        </div></div></div>
+        <div class="drop drop-left"><div class="float"><div class="body">
+          <img class="slide1" src="./images/drops/drop-left-navy.svg" alt="" />
+        </div></div></div>
+      </div>
+
+      <!-- 슬롯 4 : 마젠타 -->
+      <div class="slot" style="z-index: 4">
+        <div class="drop drop-chain"><div class="float"><div class="body">
+          <img class="slide1" src="./images/drops/drop-chain-magenta.svg" alt="" />
+        </div></div></div>
+        <div class="drop drop-tr"><div class="float"><div class="body">
+          <img class="slide3" src="./images/drops/drop-tr-magenta.svg" alt="" />
+        </div></div></div>
+        <div class="drop drop-mid"><div class="float"><div class="body">
+          <img class="slide3" src="./images/drops/drop-mid-magenta.svg" alt="" />
+        </div></div></div>
+        <div class="drop drop-br"><div class="float"><div class="body">
+          <img class="slide4" src="./images/drops/drop-br-magenta.svg" alt="" />
+        </div></div></div>
+        <div class="drop drop-left"><div class="float"><div class="body">
+          <img class="slide4" src="./images/drops/drop-left-magenta.svg" alt="" />
+        </div></div></div>
+      </div>
+
+      <!-- 슬롯 5 : 시안 -->
+      <div class="slot" style="z-index: 5">
+        <div class="drop drop-chain"><div class="float"><div class="body">
+          <img class="slide2" src="./images/drops/drop-chain-cyan.svg" alt="" />
+        </div></div></div>
+        <div class="drop drop-tr"><div class="float"><div class="body">
+          <img class="slide1" src="./images/drops/drop-tr-cyan.svg" alt="" />
+        </div></div></div>
+        <div class="drop drop-mid"><div class="float"><div class="body">
+          <img class="slide1" src="./images/drops/drop-mid-cyan.svg" alt="" />
+        </div></div></div>
+        <div class="drop drop-br"><div class="float"><div class="body">
+          <img class="slide2" src="./images/drops/drop-br-cyan.svg" alt="" />
+        </div></div></div>
+        <div class="drop drop-left"><div class="float"><div class="body">
+          <img class="slide2" src="./images/drops/drop-left-cyan.svg" alt="" />
+        </div></div></div>
+      </div>
+
+      <!-- 슬롯 6 : 마젠타 -->
+      <div class="slot" style="z-index: 6">
+        <div class="drop drop-chain"><div class="float"><div class="body">
+          <img class="slide3" src="./images/drops/drop-chain-magenta-2.svg" alt="" />
+        </div></div></div>
+      </div>
+
+      <!-- 슬롯 7 : 남색 -->
+      <div class="slot" style="z-index: 7">
+        <div class="drop drop-chain"><div class="float"><div class="body">
+          <img class="slide4" src="./images/drops/drop-chain-navy.svg" alt="" />
+        </div></div></div>
+        <div class="drop drop-mid"><div class="float"><div class="body">
+          <img class="slide4" src="./images/drops/drop-mid-navy.svg" alt="" />
+        </div></div></div>
+        <div class="drop drop-br"><div class="float"><div class="body">
+          <img class="slide1" src="./images/drops/drop-br-navy.svg" alt="" />
+        </div></div></div>
+      </div>
+
+      <!-- 슬롯 8 : 시안 — 사슬 덩어리의 눈동자 포함 -->
+      <div class="slot" style="z-index: 8">
+        <div class="drop drop-chain"><div class="float"><div class="body">
+          <img class="slide2" src="./images/drops/drop-chain-eye.svg" alt="" />
+          <img class="slide1" src="./images/drops/drop-chain-cyan-2.svg" alt="" />
+        </div></div></div>
+      </div>
+
+      <!-- 슬롯 9 : 남색 -->
+      <div class="slot" style="z-index: 9">
+        <div class="drop drop-chain"><div class="float"><div class="body">
+          <img class="slide3" src="./images/drops/drop-chain-navy-2.svg" alt="" />
+        </div></div></div>
+      </div>
+
+      <!-- 슬롯 10 : 시안 -->
+      <div class="slot" style="z-index: 10">
+        <div class="drop drop-chain"><div class="float"><div class="body">
+          <img class="slide4" src="./images/drops/drop-chain-cyan-3.svg" alt="" />
+        </div></div></div>
+      </div>
+
+      <!-- 슬롯 11 : 마젠타 -->
+      <div class="slot" style="z-index: 11">
+        <div class="drop drop-mid"><div class="float"><div class="body">
+          <img class="slide2" src="./images/drops/drop-mid-magenta-2.svg" alt="" />
+        </div></div></div>
+      </div>
+      </div>
+
+      <!-- 레이어 3 : 전시 정보 (모든 텍스트)
+           ※ Figma에서는 좌하단 방울(drop-left)이 텍스트보다 위에 있지만,
+             드래그할 때 글자가 가려지지 않도록 모든 방울을 텍스트 아래로 통일함.
+           pointer-events: none → 글자가 마우스 인터랙션을 막지 않음
+           t1 ~ t4 : 나타나는 순서 -->
+      <section class="info">
+        <h1 class="title-main fade t1">A DROP     TIME</h1>
+        <p class="title-of fade t1">of</p>
+
+        <p class="seoul fade t4">SEOUL</p>
+        <p class="korea fade t4">KOREA</p>
+
+        <p class="tagline-1 fade t3">Drops that form, spread,</p>
+        <p class="tagline-2 fade t3">merge, and part</p>
+
+        <!-- Figma 문구는 "(19 PM)" 이지만 영어 오기라서 "(7 PM)"으로 씀 -->
+        <p class="time-dash fade t4">-</p>
+        <p class="time-pm fade t4">(7 PM)</p>
+        <p class="time-am fade t4">(10 AM)</p>
+
+        <p class="guide fade t3">Move or drag your cursor across the water</p>
+
+        <p class="artist fade t2">KIM TSCHANG-YEUL</p>
+
+        <p class="year fade t4">2027</p>
+        <p class="exhibition fade t4">김창열 회고전</p>
+        <p class="date fade t4">JAN 1 -31</p>
+      </section>
+    </div>
+  </body>
+</html>

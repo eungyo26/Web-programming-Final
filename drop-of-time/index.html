@@ -1,0 +1,123 @@
+<!doctype html>
+<html lang="ko">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>응결된 시간 — A DROP OF TIME</title>
+
+    <!-- 웹 폰트 : 한자·제목(명조 Noto Serif KR), 본문(Noto Sans KR), 보조 영문(IBM Plex Mono) -->
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      rel="stylesheet"
+      href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=Noto+Sans+KR:wght@300;400;500&family=Noto+Serif+KR:wght@300;400;600;900&display=swap"
+    />
+    <!-- 昃 한 글자만 : Noto Serif KR의 昃는 굵기가 달라 같은 계열 TC판에서 그 글자만 받아 씀 -->
+    <link
+      rel="stylesheet"
+      href="https://fonts.googleapis.com/css2?family=Noto+Serif+TC:wght@300;400;600&text=%E6%98%83&display=swap"
+    />
+
+    <link rel="stylesheet" href="./style.css" />
+
+    <!-- jQuery (CDN) -->
+    <script
+      src="https://code.jquery.com/jquery-4.0.0.js"
+      integrity="sha256-9fsHeVnKBvqh3FB2HYu7g2xseAZ5MlN6Kz/qnkASV8U="
+      crossorigin="anonymous"
+    ></script>
+    <script src="./script.js" defer></script>
+  </head>
+  <body>
+    <!-- 1920×1080 고정 무대 : 브라우저 크기에 맞춰 통째로 축소/확대 (16:9 유지) -->
+    <main id="stage" aria-label="응결된 시간 — 김창열 가상 회고전 포스터">
+      <!-- 레이어 1 : 공간에 떠 있는 한자 (script.js가 CSS 3D로 배치, 움직이지 않음) -->
+      <div id="hanja-field" aria-hidden="true"></div>
+
+      <!-- 레이어 2 : 물방울 안의 굴절된 한자 (물방울마다 확대된 한자 창, script.js가 생성) -->
+      <div id="lenses" aria-hidden="true"></div>
+
+      <!-- 레이어 3 : 물방울 몸체 (SVG 메타볼 필터로 가까운 물방울끼리 액체처럼 이어지고 합쳐짐) -->
+      <svg id="goo" width="1920" height="1080" viewBox="0 0 1920 1080" aria-hidden="true">
+        <defs>
+          <filter id="liquid" x="0" y="0" width="1920" height="1080" filterUnits="userSpaceOnUse" color-interpolation-filters="sRGB">
+            <!-- ① 메타볼 : 원들을 흐린 뒤 알파를 날카롭게 잘라 가까운 원끼리 한 덩어리로 -->
+            <feGaussianBlur in="SourceGraphic" stdDeviation="11" result="blur" />
+            <feColorMatrix
+              in="blur"
+              type="matrix"
+              values="1 0 0 0 0
+                      0 1 0 0 0
+                      0 0 1 0 0
+                      0 0 0 26 -12"
+              result="goo"
+            />
+
+            <!-- ② 유리 몸체 : 아주 옅은 차가운 빛 -->
+            <feFlood flood-color="#d9e6f2" flood-opacity="0.06" result="tintColor" />
+            <feComposite in="tintColor" in2="goo" operator="in" result="body" />
+
+            <!-- ③ 가장자리 빛 : 덩어리에서 안쪽(깎아내고 흐린 것)을 빼면 테두리만 남음 -->
+            <feMorphology in="goo" operator="erode" radius="3" result="inner" />
+            <feGaussianBlur in="inner" stdDeviation="5" result="innerSoft" />
+            <feComposite in="goo" in2="innerSoft" operator="out" result="rimMask" />
+            <feFlood flood-color="#f4f1ea" flood-opacity="0.55" result="rimColor" />
+            <feComposite in="rimColor" in2="rimMask" operator="in" result="rim" />
+
+            <!-- ④ 안쪽 그늘 : 가장자리 안쪽이 살짝 어두워져 두께감 -->
+            <feGaussianBlur in="goo" stdDeviation="9" result="bump" />
+            <feComposite in="goo" in2="bump" operator="out" result="edgeBand" />
+            <feFlood flood-color="#000000" flood-opacity="0.45" result="shadeColor" />
+            <feComposite in="shadeColor" in2="edgeBand" operator="in" result="shade" />
+
+            <!-- ⑤ 하이라이트 : 덩어리 모양을 입체 표면으로 보고 왼쪽 위 빛을 반사 → 합쳐진 모양 그대로 빛남
+                 (반사 지수를 높게 → 경사면에만 또렷하게 맺히고 가운데는 투명하게 남음) -->
+            <feSpecularLighting in="bump" surfaceScale="8" specularConstant="1.5" specularExponent="75" lighting-color="#ffffff" result="specRaw">
+              <feDistantLight azimuth="225" elevation="48" />
+            </feSpecularLighting>
+            <feComposite in="specRaw" in2="goo" operator="in" result="spec" />
+
+            <!-- ⑥ 굴절광 : 물방울을 통과해 오른쪽 아래에 모이는 따뜻한 빛 -->
+            <feSpecularLighting in="bump" surfaceScale="6" specularConstant="0.9" specularExponent="32" lighting-color="#ffcf8a" result="causticRaw">
+              <feDistantLight azimuth="45" elevation="28" />
+            </feSpecularLighting>
+            <feComposite in="causticRaw" in2="goo" operator="in" result="caustic" />
+
+            <feMerge>
+              <feMergeNode in="body" />
+              <feMergeNode in="shade" />
+              <feMergeNode in="caustic" />
+              <feMergeNode in="rim" />
+              <feMergeNode in="spec" />
+            </feMerge>
+          </filter>
+        </defs>
+        <g id="goo-group" filter="url(#liquid)"></g>
+      </svg>
+
+      <!-- 레이어 4 : 물방울을 잡는 투명한 손잡이 (hover · drag 감지) -->
+      <div id="handles"></div>
+
+      <!-- 레이어 5 : 전시 정보 (처음부터 존재, 진입 시 한 번 Fade-in) -->
+      <section id="info">
+        <p class="artist">KIM TSCHANG-YEUL</p>
+        <h1 class="title">응결된 시간</h1>
+        <p class="title-en">A DROP OF TIME</p>
+        <p class="desc">
+          물방울에 응축된 시간과 기억,<br />
+          김창열 작가의 작품 세계를 조명하는 가상 회고전
+        </p>
+        <dl class="meta">
+          <div class="meta-row">
+            <dt>EXHIBITION</dt>
+            <dd>2026. 12. 01 — 2027. 01. 31</dd>
+          </div>
+          <div class="meta-row">
+            <dt>LOCATION</dt>
+            <dd>SEOUL, KOREA</dd>
+          </div>
+        </dl>
+      </section>
+    </main>
+  </body>
+</html>

@@ -1,21 +1,9 @@
 <!doctype html>
-<!--
-  ※ 이 파일을 통째로 다시 쓴 이유 (Figma "완성2" 반영)
-  - (그 뒤 요청으로) 배경 물결(jquery.ripples)을 다시 넣음 → 라이브러리 연결 + .water 층 (회색 + 한자 격자 그림 assets/bg-hanja.png 이 물결에 굴절됨)
-    ※ jquery.ripples 는 WebGL 로 배경 그림을 읽어서, 파일을 직접 열면(file://) 물결이 안 나옴 → VS Code Live Server 로 열기
-  - 화면은 브라우저 가로 · 세로 100%
-  - 배경을 회색 + 흰 한자 격자 그림(assets/bg-hanja.png)으로 바꿈
-  - 방울 구조를 "색깔별 4층(rim → navy → blue → cyan) + 눈동자 층"으로 바꿈
-    (예전 구조는 테두리만 이어지고 안쪽 색은 이어지지 않아서 합체가 어색했음)
-  - 텍스트 자리를 완성2 에 맞게 옮김 (작가명이 제목 바로 아래로)
-  텍스트가 서서히 나타나는 구조(fade t1~t4)는 그대로 둠
--->
 <html lang="ko">
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>A DROP of TIME — 김창열 회고전</title>
-    <!-- 탭 아이콘 없음 (없으면 브라우저가 favicon.ico를 찾다가 404 오류를 냄) -->
     <link rel="icon" href="data:," />
 
     <!-- 1. Reset CSS : 브라우저 기본 스타일 초기화 -->
@@ -28,51 +16,25 @@
       integrity="sha256-9fsHeVnKBvqh3FB2HYu7g2xseAZ5MlN6Kz/qnkASV8U="
       crossorigin="anonymous"
     ></script>
-    <!-- 3-2. jquery.ripples : 반드시 jQuery 다음에 연결 (배경 물결 — 교수님 사용 허락 받음) -->
+    <!-- 3-2. jquery.ripples : 배경 물결 (jQuery 다음에 연결) -->
     <script src="https://cdnjs.cloudflare.com/ajax/libs/jquery.ripples/0.5.3/jquery.ripples.min.js"></script>
     <!-- 4. My JavaScript : 우리가 작성한 스크립트 코드 연결 -->
     <script src="./js/script.js" defer></script>
   </head>
   <body>
-    <!-- 포스터 화면 : 브라우저 화면 가로 · 세로 100% (Figma 프레임 "완성2" 1512 × 982 기준, 크기는 화면 너비에 맞춤) -->
     <div class="stage">
-      <!-- 레이어 1 : 물 — 회색 + 한자 격자 그림(assets/bg-hanja.png). jquery.ripples 가 마우스 자리마다 물결로 굴절시킴 (script.js 17번) -->
+      <!-- 레이어 1 : 물 (배경 그림 + 물결) -->
       <div class="water"></div>
 
-      <!--
-        레이어 2 : 방울 — 색깔별 층 (아래 → 위) : rim(흰 테두리 · 기본 방울엔 비어 있음) → navy → blue → cyan → eye(흰 하이라이트)
-        - 평소(첫 화면 · 떨어진 뒤) : Figma "Group 16" 의 기본 방울 모양 (assets/drops/state-default-*.svg)
-        - 두 방울이 닿으면 (참고 영상처럼) : 그림은 그대로, 같은 색 층끼리만 끈적하게 이어짐
-            navy · blue · cyan 층의 goo 칸 안에 있는 path.neck-… 를 script.js 가 매 순간 그림 (같은 색 자리끼리 목)
-            다른 색끼리는 층 순서대로 겹치기만 함
-        - 색 파일 하나에는 Group 전체가 들어 있어서, 방울마다 안쪽 svg 의 viewBox 로 "자기 부분"만 잘라서 보여 줌
-        - 방울 하나를 색 4장으로 나눠서, 같은 색끼리 한 층(.goo-…)에 모음
-        - 각 층 안은 두 칸 :
-            .idle   : 모든 방울의 원래 조각 (필터 없음, 항상 보임)
-            .active : script.js가 만든 복사본 (goo 필터) — 다른 방울과 가까이 있거나 붙은 방울만 보이게 함
-          goo 필터의 범위(x · y · width · height)는 script.js가 "방울끼리 닿는 곳 둘레"로만 좁힘
-          → 이음새만 필터로 그리고 나머지는 원래 그림이 보임 (Safari는 필터가 무거워서, 필요한 곳에만 씀)
-        - goo 필터 : 흐리게(feGaussianBlur) → 흐린 가장자리를 다시 또렷하게(feColorMatrix) → 원래 그림을 위에 덮음(feComposite)
-          흐린 가장자리끼리 겹치는 곳이 이어져서 물방울처럼 붙어 보임. 흐림 정도와 행렬 값은 script.js 1번 상수로 조정
-        - 한 방울의 색 조각들은 data-drop 이 같아서 script.js가 매 순간 같이 움직임
-        - rim 조각의 data-x · y · w · h : 방울의 원래 자리와 크기 (Figma px)
-          data-cores : 방울 안에 꼭 들어가는 원 "x,y,반지름" (붙기 · 목 · 클릭 판정 기준)
-        - 숫자는 모두 Figma 프레임 좌표 그대로 (script.js가 viewBox를 화면 크기에 맞춤)
-        - 방울 SVG 파일은 안에 </svg> 가 하나뿐이어야 함
-          (VS Code Live Server 가 </svg> 마다 새로고침 코드를 끼워 넣어서, 여러 개면 파일이 잘려 Safari 에 "?" 로 뜸)
-
-        수업 외 기능: 인라인 SVG (svg · defs · filter · g · image · path, 안쪽 svg 의 viewBox 로 잘라 보이기)
-        이유: 같은 색끼리 녹아 붙는 goo 필터와, 같은 색 방울 사이의 목 · 테두리(path)를 JS로 매 순간 다시 그리려고 씀.
-      -->
+      <!-- 레이어 2 : 방울 — 색깔별 층 (rim : 방울 정보만 → mint → sky → cyan → blue → eye : 빛 반사)
+           수업 외 기능: 인라인 SVG (filter · image · path) — 같은 색 방울이 녹아 붙는 goo 필터와 목을 JS 로 그리려고 씀 -->
       <svg class="drops" viewBox="0 0 1512 982" aria-hidden="true">
         <defs>
-          <!-- 테두리(흰색)용 goo : 많이 흐리게 → 멀리서도 이어짐 -->
           <filter id="goo-rim" filterUnits="userSpaceOnUse" x="0" y="0" width="0" height="0" color-interpolation-filters="sRGB">
             <feGaussianBlur in="SourceGraphic" stdDeviation="8" result="blur" />
             <feColorMatrix in="blur" type="matrix" values="1 0 0 0 0  0 1 0 0 0  0 0 1 0 0  0 0 0 20 -10" result="goo" />
             <feComposite in="SourceGraphic" in2="goo" operator="over" />
           </filter>
-          <!-- 안쪽 색(남색 · 파랑 · 시안)용 goo : 조금만 흐리게 → 가까이 닿아야 이어짐 -->
           <filter id="goo-inner" filterUnits="userSpaceOnUse" x="0" y="0" width="0" height="0" color-interpolation-filters="sRGB">
             <feGaussianBlur in="SourceGraphic" stdDeviation="4" result="blur" />
             <feColorMatrix in="blur" type="matrix" values="1 0 0 0 0  0 1 0 0 0  0 0 1 0 0  0 0 0 20 -10" result="goo" />
@@ -81,217 +43,137 @@
 
         </defs>
 
-        <!-- 층 1 : rim — 흰 테두리 (기본 방울은 테두리가 없어서 비어 있음 · 목만 그려짐) -->
+        <!-- rim : 방울 자리 · 크기 · 기준 원 (그림 없음) -->
         <g class="goo goo-rim" data-layer="rim">
           <g class="idle">
-            <g class="part" data-drop="drop1" data-x="206.5" data-y="391.78" data-w="247" data-h="256.44" data-cores="330,520,116.09"><svg x="206.5" y="391.78" width="247" height="256.44" viewBox="0 0 210.5 218.55"><image href="./assets/drops/state-default-rim.svg" width="723.065" height="237.551" /></svg></g>
-            <g class="part" data-drop="drop2" data-x="1143" data-y="233" data-w="214" data-h="214" data-cores="1250,340,104.86"><svg x="1143" y="233" width="214" height="214" viewBox="264.5 20.55 198 198"><image href="./assets/drops/state-default-rim.svg" width="723.065" height="237.551" /></svg></g>
-            <g class="part" data-drop="drop3" data-x="716" data-y="550.24" data-w="228" data-h="239.52" data-cores="830,670,107.16"><svg x="716" y="550.24" width="228" height="239.52" viewBox="516.5 20.55 206.56 217"><image href="./assets/drops/state-default-rim.svg" width="723.065" height="237.551" /></svg></g>
-            <g class="part" data-drop="drop4" data-x="1183" data-y="638.91" data-w="214" data-h="222.18" data-cores="1290,750,100.58"><svg x="1183" y="638.91" width="214" height="222.18" viewBox="0 0 210.5 218.55"><image href="./assets/drops/state-default-rim.svg" width="723.065" height="237.551" /></svg></g>
-            <g class="part" data-drop="drop5" data-x="56" data-y="756" data-w="188" data-h="188" data-cores="150,850,92.12"><svg x="56" y="756" width="188" height="188" viewBox="264.5 20.55 198 198"><image href="./assets/drops/state-default-rim.svg" width="723.065" height="237.551" /></svg></g>
-            <g class="part" data-drop="drop6" data-x="549" data-y="234.4" data-w="182" data-h="191.2" data-cores="640,330,85.54"><svg x="549" y="234.4" width="182" height="191.2" viewBox="516.5 20.55 206.56 217"><image href="./assets/drops/state-default-rim.svg" width="723.065" height="237.551" /></svg></g>
-            <g class="part" data-drop="drop7" data-x="528.5" data-y="828.5" data-w="143" data-h="143" data-cores="600,900,70.07"><svg x="528.5" y="828.5" width="143" height="143" viewBox="264.5 20.55 198 198"><image href="./assets/drops/state-default-rim.svg" width="723.065" height="237.551" /></svg></g>
-            <g class="part" data-drop="drop8" data-x="918.5" data-y="375.77" data-w="143" data-h="148.47" data-cores="990,450,67.21"><svg x="918.5" y="375.77" width="143" height="148.47" viewBox="0 0 210.5 218.55"><image href="./assets/drops/state-default-rim.svg" width="723.065" height="237.551" /></svg></g>
-            <g class="part" data-drop="drop9" data-x="-1" data-y="144.91" data-w="162" data-h="170.19" data-cores="80,230,76.14"><svg x="-1" y="144.91" width="162" height="170.19" viewBox="516.5 20.55 206.56 217"><image href="./assets/drops/state-default-rim.svg" width="723.065" height="237.551" /></svg></g>
-            <g class="part" data-drop="drop10" data-x="1415" data-y="485" data-w="150" data-h="150" data-cores="1490,560,73.5"><svg x="1415" y="485" width="150" height="150" viewBox="264.5 20.55 198 198"><image href="./assets/drops/state-default-rim.svg" width="723.065" height="237.551" /></svg></g>
-            <g class="part" data-drop="drop11" data-x="1035" data-y="782.13" data-w="150" data-h="155.74" data-cores="1110,860,70.5"><svg x="1035" y="782.13" width="150" height="155.74" viewBox="0 0 210.5 218.55"><image href="./assets/drops/state-default-rim.svg" width="723.065" height="237.551" /></svg></g>
-            <g class="part" data-drop="drop17" data-x="345" data-y="95" data-w="150" data-h="150" data-cores="420,170,73.5"><svg x="345" y="95" width="150" height="150" viewBox="264.5 20.55 198 198"><image href="./assets/drops/state-default-rim.svg" width="723.065" height="237.551" /></svg></g>
-            <g class="part" data-drop="drop18" data-x="782.5" data-y="127.57" data-w="195" data-h="204.85" data-cores="880,230,91.65"><svg x="782.5" y="127.57" width="195" height="204.85" viewBox="516.5 20.55 206.56 217"><image href="./assets/drops/state-default-rim.svg" width="723.065" height="237.551" /></svg></g>
-            <g class="part" data-drop="drop19" data-x="1032.5" data-y="478.77" data-w="195" data-h="202.46" data-cores="1130,580,91.65"><svg x="1032.5" y="478.77" width="195" height="202.46" viewBox="0 0 210.5 218.55"><image href="./assets/drops/state-default-rim.svg" width="723.065" height="237.551" /></svg></g>
-            <g class="part" data-drop="drop20" data-x="365.5" data-y="631.23" data-w="169" data-h="177.54" data-cores="450,720,79.43"><svg x="365.5" y="631.23" width="169" height="177.54" viewBox="516.5 20.55 206.56 217"><image href="./assets/drops/state-default-rim.svg" width="723.065" height="237.551" /></svg></g>
-            <g class="part" data-drop="drop21" data-x="158.5" data-y="318.5" data-w="143" data-h="143" data-cores="230,390,70.07"><svg x="158.5" y="318.5" width="143" height="143" viewBox="264.5 20.55 198 198"><image href="./assets/drops/state-default-rim.svg" width="723.065" height="237.551" /></svg></g>
-            <g class="part" data-drop="drop22" data-x="652" data-y="419.02" data-w="156" data-h="161.97" data-cores="730,500,73.32"><svg x="652" y="419.02" width="156" height="161.97" viewBox="0 0 210.5 218.55"><image href="./assets/drops/state-default-rim.svg" width="723.065" height="237.551" /></svg></g>
-            <g class="part" data-drop="drop23" data-x="1295.5" data-y="221.23" data-w="169" data-h="177.54" data-cores="1380,310,79.43"><svg x="1295.5" y="221.23" width="169" height="177.54" viewBox="516.5 20.55 206.56 217"><image href="./assets/drops/state-default-rim.svg" width="723.065" height="237.551" /></svg></g>
-            <g class="part" data-drop="drop24" data-x="928.5" data-y="628.5" data-w="143" data-h="143" data-cores="1000,700,70.07"><svg x="928.5" y="628.5" width="143" height="143" viewBox="264.5 20.55 198 198"><image href="./assets/drops/state-default-rim.svg" width="723.065" height="237.551" /></svg></g>
-            <g class="part" data-drop="drop25" data-x="182" data-y="579.02" data-w="156" data-h="161.97" data-cores="260,660,73.32"><svg x="182" y="579.02" width="156" height="161.97" viewBox="0 0 210.5 218.55"><image href="./assets/drops/state-default-rim.svg" width="723.065" height="237.551" /></svg></g>
-            <g class="part" data-drop="drop26" data-x="1325" data-y="825" data-w="130" data-h="130" data-cores="1390,890,63.7"><svg x="1325" y="825" width="130" height="130" viewBox="264.5 20.55 198 198"><image href="./assets/drops/state-default-rim.svg" width="723.065" height="237.551" /></svg></g>
-            <g class="part" data-drop="drop27" data-x="1002" data-y="118.06" data-w="156" data-h="163.88" data-cores="1080,200,73.32"><svg x="1002" y="118.06" width="156" height="163.88" viewBox="516.5 20.55 206.56 217"><image href="./assets/drops/state-default-rim.svg" width="723.065" height="237.551" /></svg></g>
-            <g class="part" data-drop="drop12" data-edge="1" data-x="-165" data-y="395" data-w="330" data-h="330" data-cores="0,560,161.7"><svg x="-165" y="395" width="330" height="330" viewBox="264.5 20.55 198 198"><image href="./assets/drops/state-default-rim.svg" width="723.065" height="237.551" /></svg></g>
-            <g class="part" data-drop="drop13" data-edge="1" data-x="1352" data-y="-28.08" data-w="320" data-h="336.17" data-cores="1512,140,150.4"><svg x="1352" y="-28.08" width="320" height="336.17" viewBox="516.5 20.55 206.56 217"><image href="./assets/drops/state-default-rim.svg" width="723.065" height="237.551" /></svg></g>
-            <g class="part" data-drop="drop14" data-edge="1" data-x="695" data-y="810.69" data-w="330" data-h="342.62" data-cores="860,982,155.1"><svg x="695" y="810.69" width="330" height="342.62" viewBox="0 0 210.5 218.55"><image href="./assets/drops/state-default-rim.svg" width="723.065" height="237.551" /></svg></g>
-            <g class="part" data-drop="drop15" data-edge="1" data-x="1362" data-y="772.42" data-w="300" data-h="315.16" data-cores="1512,930,141"><svg x="1362" y="772.42" width="300" height="315.16" viewBox="516.5 20.55 206.56 217"><image href="./assets/drops/state-default-rim.svg" width="723.065" height="237.551" /></svg></g>
-            <g class="part" data-drop="drop16" data-edge="1" data-x="-150" data-y="-155.74" data-w="300" data-h="311.47" data-cores="0,0,141"><svg x="-150" y="-155.74" width="300" height="311.47" viewBox="0 0 210.5 218.55"><image href="./assets/drops/state-default-rim.svg" width="723.065" height="237.551" /></svg></g>
-            <g class="part" data-drop="drop28" data-edge="1" data-x="450" data-y="-150" data-w="300" data-h="300" data-cores="600,0,147"><svg x="450" y="-150" width="300" height="300" viewBox="264.5 20.55 198 198"><image href="./assets/drops/state-default-rim.svg" width="723.065" height="237.551" /></svg></g>
-            <g class="part" data-drop="drop29" data-edge="1" data-x="-150" data-y="824.42" data-w="300" data-h="315.16" data-cores="0,982,141"><svg x="-150" y="824.42" width="300" height="315.16" viewBox="516.5 20.55 206.56 217"><image href="./assets/drops/state-default-rim.svg" width="723.065" height="237.551" /></svg></g>
-            <g class="part" data-drop="drop30" data-edge="1" data-x="1372" data-y="254.65" data-w="280" data-h="290.71" data-cores="1512,400,131.6"><svg x="1372" y="254.65" width="280" height="290.71" viewBox="0 0 210.5 218.55"><image href="./assets/drops/state-default-rim.svg" width="723.065" height="237.551" /></svg></g>
-            <g class="part" data-drop="drop31" data-edge="1" data-x="240" data-y="842" data-w="280" data-h="280" data-cores="380,982,137.2"><svg x="240" y="842" width="280" height="280" viewBox="264.5 20.55 198 198"><image href="./assets/drops/state-default-rim.svg" width="723.065" height="237.551" /></svg></g>
-            <g class="part" data-drop="drop32" data-edge="1" data-x="1010" data-y="-145.35" data-w="280" data-h="290.71" data-cores="1150,0,131.6"><svg x="1010" y="-145.35" width="280" height="290.71" viewBox="0 0 210.5 218.55"><image href="./assets/drops/state-default-rim.svg" width="723.065" height="237.551" /></svg></g>
+            <g class="part" data-drop="drop1" data-x="206.5" data-y="393.54" data-w="247" data-h="252.93" data-cores="330,520,116.09"></g>
+            <g class="part" data-drop="drop2" data-x="1143" data-y="233" data-w="214" data-h="214" data-cores="1250,340,104.86"></g>
+            <g class="part" data-drop="drop3" data-x="716" data-y="560.64" data-w="228" data-h="218.73" data-cores="830,670,102.6"></g>
+            <g class="part" data-drop="drop4" data-x="1183" data-y="640.43" data-w="214" data-h="219.13" data-cores="1290,750,100.58"></g>
+            <g class="part" data-drop="drop5" data-x="56" data-y="756" data-w="188" data-h="188" data-cores="150,850,92.12"></g>
+            <g class="part" data-drop="drop6" data-x="549" data-y="234.4" data-w="182" data-h="191.2" data-cores="640,330,85.54"></g>
+            <g class="part" data-drop="drop7" data-x="528.5" data-y="828.5" data-w="143" data-h="143" data-cores="600,900,70.07"></g>
+            <g class="part" data-drop="drop8" data-x="918.5" data-y="381.41" data-w="143" data-h="137.19" data-cores="990,450,64.35"></g>
+            <g class="part" data-drop="drop9" data-x="-1" data-y="144.91" data-w="162" data-h="170.19" data-cores="80,230,76.14"></g>
+            <g class="part" data-drop="drop10" data-x="1415" data-y="488.05" data-w="150" data-h="143.9" data-cores="1490,560,67.5"></g>
+            <g class="part" data-drop="drop11" data-x="1035" data-y="783.2" data-w="150" data-h="153.6" data-cores="1110,860,70.5"></g>
+            <g class="part" data-drop="drop18" data-x="782.5" data-y="127.57" data-w="195" data-h="204.86" data-cores="880,230,91.65"></g>
+            <g class="part" data-drop="drop19" data-x="1032.5" data-y="480.16" data-w="195" data-h="199.68" data-cores="1130,580,91.65"></g>
+            <g class="part" data-drop="drop23" data-x="1295.5" data-y="228.94" data-w="169" data-h="162.13" data-cores="1380,310,76.05"></g>
+            <g class="part" data-drop="drop17" data-x="405" data-y="611.21" data-w="150" data-h="157.58" data-cores="480,690,70.5"></g>
+            <g class="part" data-drop="drop20" data-x="678.5" data-y="428.5" data-w="143" data-h="143" data-cores="750,500,70.07"></g>
+            <g class="part" data-drop="drop21" data-x="345" data-y="103.2" data-w="150" data-h="153.6" data-cores="420,180,70.5"></g>
+            <g class="part" data-drop="drop22" data-x="1105" data-y="68.05" data-w="150" data-h="143.9" data-cores="1180,140,67.5"></g>
+            <g class="part" data-drop="drop12" data-edge="1" data-x="-165" data-y="395" data-w="330" data-h="330" data-cores="0,560,161.7"></g>
+            <g class="part" data-drop="drop13" data-edge="1" data-x="1352" data-y="-28.09" data-w="320" data-h="336.17" data-cores="1512,140,150.4"></g>
+            <g class="part" data-drop="drop14" data-edge="1" data-x="695" data-y="813.04" data-w="330" data-h="337.92" data-cores="860,982,155.1"></g>
+            <g class="part" data-drop="drop15" data-edge="1" data-x="1362" data-y="772.42" data-w="300" data-h="315.16" data-cores="1512,930,141"></g>
+            <g class="part" data-drop="drop16" data-edge="1" data-x="-150" data-y="-143.9" data-w="300" data-h="287.8" data-cores="0,0,135"></g>
+            <g class="part" data-drop="drop28" data-edge="1" data-x="450" data-y="-150" data-w="300" data-h="300" data-cores="600,0,147"></g>
+            <g class="part" data-drop="drop29" data-edge="1" data-x="-150" data-y="824.42" data-w="300" data-h="315.16" data-cores="0,982,141"></g>
           </g>
           <g class="active" filter="url(#goo-rim)"></g>
         </g>
 
-        <!-- 층 2 : navy — 남색 -->
-        <g class="goo goo-navy" data-layer="navy">
+        <!-- mint : 민트 방울 -->
+        <g class="goo goo-mint" data-layer="mint">
           <g class="idle">
-            <g class="part" data-drop="drop1"><svg x="206.5" y="391.78" width="247" height="256.44" viewBox="0 0 210.5 218.55"><image href="./assets/drops/state-default-navy.svg" width="723.065" height="237.551" /></svg></g>
-            <g class="part" data-drop="drop2"><svg x="1143" y="233" width="214" height="214" viewBox="264.5 20.55 198 198"><image href="./assets/drops/state-default-navy.svg" width="723.065" height="237.551" /></svg></g>
-            <g class="part" data-drop="drop3"><svg x="716" y="550.24" width="228" height="239.52" viewBox="516.5 20.55 206.56 217"><image href="./assets/drops/state-default-navy.svg" width="723.065" height="237.551" /></svg></g>
-            <g class="part" data-drop="drop4"><svg x="1183" y="638.91" width="214" height="222.18" viewBox="0 0 210.5 218.55"><image href="./assets/drops/state-default-navy.svg" width="723.065" height="237.551" /></svg></g>
-            <g class="part" data-drop="drop5"><svg x="56" y="756" width="188" height="188" viewBox="264.5 20.55 198 198"><image href="./assets/drops/state-default-navy.svg" width="723.065" height="237.551" /></svg></g>
-            <g class="part" data-drop="drop6"><svg x="549" y="234.4" width="182" height="191.2" viewBox="516.5 20.55 206.56 217"><image href="./assets/drops/state-default-navy.svg" width="723.065" height="237.551" /></svg></g>
-            <g class="part" data-drop="drop7"><svg x="528.5" y="828.5" width="143" height="143" viewBox="264.5 20.55 198 198"><image href="./assets/drops/state-default-navy.svg" width="723.065" height="237.551" /></svg></g>
-            <g class="part" data-drop="drop8"><svg x="918.5" y="375.77" width="143" height="148.47" viewBox="0 0 210.5 218.55"><image href="./assets/drops/state-default-navy.svg" width="723.065" height="237.551" /></svg></g>
-            <g class="part" data-drop="drop9"><svg x="-1" y="144.91" width="162" height="170.19" viewBox="516.5 20.55 206.56 217"><image href="./assets/drops/state-default-navy.svg" width="723.065" height="237.551" /></svg></g>
-            <g class="part" data-drop="drop10"><svg x="1415" y="485" width="150" height="150" viewBox="264.5 20.55 198 198"><image href="./assets/drops/state-default-navy.svg" width="723.065" height="237.551" /></svg></g>
-            <g class="part" data-drop="drop11"><svg x="1035" y="782.13" width="150" height="155.74" viewBox="0 0 210.5 218.55"><image href="./assets/drops/state-default-navy.svg" width="723.065" height="237.551" /></svg></g>
-            <g class="part" data-drop="drop17"><svg x="345" y="95" width="150" height="150" viewBox="264.5 20.55 198 198"><image href="./assets/drops/state-default-navy.svg" width="723.065" height="237.551" /></svg></g>
-            <g class="part" data-drop="drop18"><svg x="782.5" y="127.57" width="195" height="204.85" viewBox="516.5 20.55 206.56 217"><image href="./assets/drops/state-default-navy.svg" width="723.065" height="237.551" /></svg></g>
-            <g class="part" data-drop="drop19"><svg x="1032.5" y="478.77" width="195" height="202.46" viewBox="0 0 210.5 218.55"><image href="./assets/drops/state-default-navy.svg" width="723.065" height="237.551" /></svg></g>
-            <g class="part" data-drop="drop20"><svg x="365.5" y="631.23" width="169" height="177.54" viewBox="516.5 20.55 206.56 217"><image href="./assets/drops/state-default-navy.svg" width="723.065" height="237.551" /></svg></g>
-            <g class="part" data-drop="drop21"><svg x="158.5" y="318.5" width="143" height="143" viewBox="264.5 20.55 198 198"><image href="./assets/drops/state-default-navy.svg" width="723.065" height="237.551" /></svg></g>
-            <g class="part" data-drop="drop22"><svg x="652" y="419.02" width="156" height="161.97" viewBox="0 0 210.5 218.55"><image href="./assets/drops/state-default-navy.svg" width="723.065" height="237.551" /></svg></g>
-            <g class="part" data-drop="drop23"><svg x="1295.5" y="221.23" width="169" height="177.54" viewBox="516.5 20.55 206.56 217"><image href="./assets/drops/state-default-navy.svg" width="723.065" height="237.551" /></svg></g>
-            <g class="part" data-drop="drop24"><svg x="928.5" y="628.5" width="143" height="143" viewBox="264.5 20.55 198 198"><image href="./assets/drops/state-default-navy.svg" width="723.065" height="237.551" /></svg></g>
-            <g class="part" data-drop="drop25"><svg x="182" y="579.02" width="156" height="161.97" viewBox="0 0 210.5 218.55"><image href="./assets/drops/state-default-navy.svg" width="723.065" height="237.551" /></svg></g>
-            <g class="part" data-drop="drop26"><svg x="1325" y="825" width="130" height="130" viewBox="264.5 20.55 198 198"><image href="./assets/drops/state-default-navy.svg" width="723.065" height="237.551" /></svg></g>
-            <g class="part" data-drop="drop27"><svg x="1002" y="118.06" width="156" height="163.88" viewBox="516.5 20.55 206.56 217"><image href="./assets/drops/state-default-navy.svg" width="723.065" height="237.551" /></svg></g>
-            <g class="part" data-drop="drop12"><svg x="-165" y="395" width="330" height="330" viewBox="264.5 20.55 198 198"><image href="./assets/drops/state-default-navy.svg" width="723.065" height="237.551" /></svg></g>
-            <g class="part" data-drop="drop13"><svg x="1352" y="-28.08" width="320" height="336.17" viewBox="516.5 20.55 206.56 217"><image href="./assets/drops/state-default-navy.svg" width="723.065" height="237.551" /></svg></g>
-            <g class="part" data-drop="drop14"><svg x="695" y="810.69" width="330" height="342.62" viewBox="0 0 210.5 218.55"><image href="./assets/drops/state-default-navy.svg" width="723.065" height="237.551" /></svg></g>
-            <g class="part" data-drop="drop15"><svg x="1362" y="772.42" width="300" height="315.16" viewBox="516.5 20.55 206.56 217"><image href="./assets/drops/state-default-navy.svg" width="723.065" height="237.551" /></svg></g>
-            <g class="part" data-drop="drop16"><svg x="-150" y="-155.74" width="300" height="311.47" viewBox="0 0 210.5 218.55"><image href="./assets/drops/state-default-navy.svg" width="723.065" height="237.551" /></svg></g>
-            <g class="part" data-drop="drop28"><svg x="450" y="-150" width="300" height="300" viewBox="264.5 20.55 198 198"><image href="./assets/drops/state-default-navy.svg" width="723.065" height="237.551" /></svg></g>
-            <g class="part" data-drop="drop29"><svg x="-150" y="824.42" width="300" height="315.16" viewBox="516.5 20.55 206.56 217"><image href="./assets/drops/state-default-navy.svg" width="723.065" height="237.551" /></svg></g>
-            <g class="part" data-drop="drop30"><svg x="1372" y="254.65" width="280" height="290.71" viewBox="0 0 210.5 218.55"><image href="./assets/drops/state-default-navy.svg" width="723.065" height="237.551" /></svg></g>
-            <g class="part" data-drop="drop31"><svg x="240" y="842" width="280" height="280" viewBox="264.5 20.55 198 198"><image href="./assets/drops/state-default-navy.svg" width="723.065" height="237.551" /></svg></g>
-            <g class="part" data-drop="drop32"><svg x="1010" y="-145.35" width="280" height="290.71" viewBox="0 0 210.5 218.55"><image href="./assets/drops/state-default-navy.svg" width="723.065" height="237.551" /></svg></g>
+            <g class="part" data-drop="drop3"><svg x="716" y="560.64" width="228" height="218.73" viewBox="37.71 41.82 211.76 203.15"><image href="./assets/drops/drop-mint.svg" width="1003.06" height="290.485" /></svg></g>
+            <g class="part" data-drop="drop8"><svg x="918.5" y="381.41" width="143" height="137.19" viewBox="37.71 41.82 211.76 203.15"><image href="./assets/drops/drop-mint.svg" width="1003.06" height="290.485" /></svg></g>
+            <g class="part" data-drop="drop10"><svg x="1415" y="488.05" width="150" height="143.9" viewBox="37.71 41.82 211.76 203.15"><image href="./assets/drops/drop-mint.svg" width="1003.06" height="290.485" /></svg></g>
+            <g class="part" data-drop="drop23"><svg x="1295.5" y="228.94" width="169" height="162.13" viewBox="37.71 41.82 211.76 203.15"><image href="./assets/drops/drop-mint.svg" width="1003.06" height="290.485" /></svg></g>
+            <g class="part" data-drop="drop22"><svg x="1105" y="68.05" width="150" height="143.9" viewBox="37.71 41.82 211.76 203.15"><image href="./assets/drops/drop-mint.svg" width="1003.06" height="290.485" /></svg></g>
+            <g class="part" data-drop="drop16"><svg x="-150" y="-143.9" width="300" height="287.8" viewBox="37.71 41.82 211.76 203.15"><image href="./assets/drops/drop-mint.svg" width="1003.06" height="290.485" /></svg></g>
           </g>
           <g class="active" filter="url(#goo-inner)">
-            <!-- 같은 색 방울 사이의 목 (script.js 14번이 그림) -->
-            <path class="neck-navy" d="" fill="#092142" />
+            <path class="neck-mint" d="" fill="#8AFFEB" />
           </g>
         </g>
 
-        <!-- 층 3 : blue — 밝은 파랑 -->
-        <g class="goo goo-blue" data-layer="blue">
+        <!-- sky : 하늘 방울 -->
+        <g class="goo goo-sky" data-layer="sky">
           <g class="idle">
-            <g class="part" data-drop="drop1"><svg x="206.5" y="391.78" width="247" height="256.44" viewBox="0 0 210.5 218.55"><image href="./assets/drops/state-default-blue.svg" width="723.065" height="237.551" /></svg></g>
-            <g class="part" data-drop="drop2"><svg x="1143" y="233" width="214" height="214" viewBox="264.5 20.55 198 198"><image href="./assets/drops/state-default-blue.svg" width="723.065" height="237.551" /></svg></g>
-            <g class="part" data-drop="drop3"><svg x="716" y="550.24" width="228" height="239.52" viewBox="516.5 20.55 206.56 217"><image href="./assets/drops/state-default-blue.svg" width="723.065" height="237.551" /></svg></g>
-            <g class="part" data-drop="drop4"><svg x="1183" y="638.91" width="214" height="222.18" viewBox="0 0 210.5 218.55"><image href="./assets/drops/state-default-blue.svg" width="723.065" height="237.551" /></svg></g>
-            <g class="part" data-drop="drop5"><svg x="56" y="756" width="188" height="188" viewBox="264.5 20.55 198 198"><image href="./assets/drops/state-default-blue.svg" width="723.065" height="237.551" /></svg></g>
-            <g class="part" data-drop="drop6"><svg x="549" y="234.4" width="182" height="191.2" viewBox="516.5 20.55 206.56 217"><image href="./assets/drops/state-default-blue.svg" width="723.065" height="237.551" /></svg></g>
-            <g class="part" data-drop="drop7"><svg x="528.5" y="828.5" width="143" height="143" viewBox="264.5 20.55 198 198"><image href="./assets/drops/state-default-blue.svg" width="723.065" height="237.551" /></svg></g>
-            <g class="part" data-drop="drop8"><svg x="918.5" y="375.77" width="143" height="148.47" viewBox="0 0 210.5 218.55"><image href="./assets/drops/state-default-blue.svg" width="723.065" height="237.551" /></svg></g>
-            <g class="part" data-drop="drop9"><svg x="-1" y="144.91" width="162" height="170.19" viewBox="516.5 20.55 206.56 217"><image href="./assets/drops/state-default-blue.svg" width="723.065" height="237.551" /></svg></g>
-            <g class="part" data-drop="drop10"><svg x="1415" y="485" width="150" height="150" viewBox="264.5 20.55 198 198"><image href="./assets/drops/state-default-blue.svg" width="723.065" height="237.551" /></svg></g>
-            <g class="part" data-drop="drop11"><svg x="1035" y="782.13" width="150" height="155.74" viewBox="0 0 210.5 218.55"><image href="./assets/drops/state-default-blue.svg" width="723.065" height="237.551" /></svg></g>
-            <g class="part" data-drop="drop17"><svg x="345" y="95" width="150" height="150" viewBox="264.5 20.55 198 198"><image href="./assets/drops/state-default-blue.svg" width="723.065" height="237.551" /></svg></g>
-            <g class="part" data-drop="drop18"><svg x="782.5" y="127.57" width="195" height="204.85" viewBox="516.5 20.55 206.56 217"><image href="./assets/drops/state-default-blue.svg" width="723.065" height="237.551" /></svg></g>
-            <g class="part" data-drop="drop19"><svg x="1032.5" y="478.77" width="195" height="202.46" viewBox="0 0 210.5 218.55"><image href="./assets/drops/state-default-blue.svg" width="723.065" height="237.551" /></svg></g>
-            <g class="part" data-drop="drop20"><svg x="365.5" y="631.23" width="169" height="177.54" viewBox="516.5 20.55 206.56 217"><image href="./assets/drops/state-default-blue.svg" width="723.065" height="237.551" /></svg></g>
-            <g class="part" data-drop="drop21"><svg x="158.5" y="318.5" width="143" height="143" viewBox="264.5 20.55 198 198"><image href="./assets/drops/state-default-blue.svg" width="723.065" height="237.551" /></svg></g>
-            <g class="part" data-drop="drop22"><svg x="652" y="419.02" width="156" height="161.97" viewBox="0 0 210.5 218.55"><image href="./assets/drops/state-default-blue.svg" width="723.065" height="237.551" /></svg></g>
-            <g class="part" data-drop="drop23"><svg x="1295.5" y="221.23" width="169" height="177.54" viewBox="516.5 20.55 206.56 217"><image href="./assets/drops/state-default-blue.svg" width="723.065" height="237.551" /></svg></g>
-            <g class="part" data-drop="drop24"><svg x="928.5" y="628.5" width="143" height="143" viewBox="264.5 20.55 198 198"><image href="./assets/drops/state-default-blue.svg" width="723.065" height="237.551" /></svg></g>
-            <g class="part" data-drop="drop25"><svg x="182" y="579.02" width="156" height="161.97" viewBox="0 0 210.5 218.55"><image href="./assets/drops/state-default-blue.svg" width="723.065" height="237.551" /></svg></g>
-            <g class="part" data-drop="drop26"><svg x="1325" y="825" width="130" height="130" viewBox="264.5 20.55 198 198"><image href="./assets/drops/state-default-blue.svg" width="723.065" height="237.551" /></svg></g>
-            <g class="part" data-drop="drop27"><svg x="1002" y="118.06" width="156" height="163.88" viewBox="516.5 20.55 206.56 217"><image href="./assets/drops/state-default-blue.svg" width="723.065" height="237.551" /></svg></g>
-            <g class="part" data-drop="drop12"><svg x="-165" y="395" width="330" height="330" viewBox="264.5 20.55 198 198"><image href="./assets/drops/state-default-blue.svg" width="723.065" height="237.551" /></svg></g>
-            <g class="part" data-drop="drop13"><svg x="1352" y="-28.08" width="320" height="336.17" viewBox="516.5 20.55 206.56 217"><image href="./assets/drops/state-default-blue.svg" width="723.065" height="237.551" /></svg></g>
-            <g class="part" data-drop="drop14"><svg x="695" y="810.69" width="330" height="342.62" viewBox="0 0 210.5 218.55"><image href="./assets/drops/state-default-blue.svg" width="723.065" height="237.551" /></svg></g>
-            <g class="part" data-drop="drop15"><svg x="1362" y="772.42" width="300" height="315.16" viewBox="516.5 20.55 206.56 217"><image href="./assets/drops/state-default-blue.svg" width="723.065" height="237.551" /></svg></g>
-            <g class="part" data-drop="drop16"><svg x="-150" y="-155.74" width="300" height="311.47" viewBox="0 0 210.5 218.55"><image href="./assets/drops/state-default-blue.svg" width="723.065" height="237.551" /></svg></g>
-            <g class="part" data-drop="drop28"><svg x="450" y="-150" width="300" height="300" viewBox="264.5 20.55 198 198"><image href="./assets/drops/state-default-blue.svg" width="723.065" height="237.551" /></svg></g>
-            <g class="part" data-drop="drop29"><svg x="-150" y="824.42" width="300" height="315.16" viewBox="516.5 20.55 206.56 217"><image href="./assets/drops/state-default-blue.svg" width="723.065" height="237.551" /></svg></g>
-            <g class="part" data-drop="drop30"><svg x="1372" y="254.65" width="280" height="290.71" viewBox="0 0 210.5 218.55"><image href="./assets/drops/state-default-blue.svg" width="723.065" height="237.551" /></svg></g>
-            <g class="part" data-drop="drop31"><svg x="240" y="842" width="280" height="280" viewBox="264.5 20.55 198 198"><image href="./assets/drops/state-default-blue.svg" width="723.065" height="237.551" /></svg></g>
-            <g class="part" data-drop="drop32"><svg x="1010" y="-145.35" width="280" height="290.71" viewBox="0 0 210.5 218.55"><image href="./assets/drops/state-default-blue.svg" width="723.065" height="237.551" /></svg></g>
+            <g class="part" data-drop="drop1"><svg x="206.5" y="393.54" width="247" height="252.93" viewBox="280 43 210.5 215.55"><image href="./assets/drops/drop-sky.svg" width="1003.06" height="290.485" /></svg></g>
+            <g class="part" data-drop="drop4"><svg x="1183" y="640.43" width="214" height="219.13" viewBox="280 43 210.5 215.55"><image href="./assets/drops/drop-sky.svg" width="1003.06" height="290.485" /></svg></g>
+            <g class="part" data-drop="drop11"><svg x="1035" y="783.2" width="150" height="153.6" viewBox="280 43 210.5 215.55"><image href="./assets/drops/drop-sky.svg" width="1003.06" height="290.485" /></svg></g>
+            <g class="part" data-drop="drop19"><svg x="1032.5" y="480.16" width="195" height="199.68" viewBox="280 43 210.5 215.55"><image href="./assets/drops/drop-sky.svg" width="1003.06" height="290.485" /></svg></g>
+            <g class="part" data-drop="drop21"><svg x="345" y="103.2" width="150" height="153.6" viewBox="280 43 210.5 215.55"><image href="./assets/drops/drop-sky.svg" width="1003.06" height="290.485" /></svg></g>
+            <g class="part" data-drop="drop14"><svg x="695" y="813.04" width="330" height="337.92" viewBox="280 43 210.5 215.55"><image href="./assets/drops/drop-sky.svg" width="1003.06" height="290.485" /></svg></g>
           </g>
           <g class="active" filter="url(#goo-inner)">
-            <!-- 같은 색 방울 사이의 목 (script.js 14번이 그림) -->
-            <path class="neck-blue" d="" fill="#5B7F8C" />
+            <path class="neck-sky" d="" fill="#34C9FF" />
           </g>
         </g>
 
-        <!-- 층 4 : cyan — 시안 -->
+        <!-- cyan : 시안 방울 -->
         <g class="goo goo-cyan" data-layer="cyan">
           <g class="idle">
-            <g class="part" data-drop="drop1"><svg x="206.5" y="391.78" width="247" height="256.44" viewBox="0 0 210.5 218.55"><image href="./assets/drops/state-default-cyan.svg" width="723.065" height="237.551" /></svg></g>
-            <g class="part" data-drop="drop2"><svg x="1143" y="233" width="214" height="214" viewBox="264.5 20.55 198 198"><image href="./assets/drops/state-default-cyan.svg" width="723.065" height="237.551" /></svg></g>
-            <g class="part" data-drop="drop3"><svg x="716" y="550.24" width="228" height="239.52" viewBox="516.5 20.55 206.56 217"><image href="./assets/drops/state-default-cyan.svg" width="723.065" height="237.551" /></svg></g>
-            <g class="part" data-drop="drop4"><svg x="1183" y="638.91" width="214" height="222.18" viewBox="0 0 210.5 218.55"><image href="./assets/drops/state-default-cyan.svg" width="723.065" height="237.551" /></svg></g>
-            <g class="part" data-drop="drop5"><svg x="56" y="756" width="188" height="188" viewBox="264.5 20.55 198 198"><image href="./assets/drops/state-default-cyan.svg" width="723.065" height="237.551" /></svg></g>
-            <g class="part" data-drop="drop6"><svg x="549" y="234.4" width="182" height="191.2" viewBox="516.5 20.55 206.56 217"><image href="./assets/drops/state-default-cyan.svg" width="723.065" height="237.551" /></svg></g>
-            <g class="part" data-drop="drop7"><svg x="528.5" y="828.5" width="143" height="143" viewBox="264.5 20.55 198 198"><image href="./assets/drops/state-default-cyan.svg" width="723.065" height="237.551" /></svg></g>
-            <g class="part" data-drop="drop8"><svg x="918.5" y="375.77" width="143" height="148.47" viewBox="0 0 210.5 218.55"><image href="./assets/drops/state-default-cyan.svg" width="723.065" height="237.551" /></svg></g>
-            <g class="part" data-drop="drop9"><svg x="-1" y="144.91" width="162" height="170.19" viewBox="516.5 20.55 206.56 217"><image href="./assets/drops/state-default-cyan.svg" width="723.065" height="237.551" /></svg></g>
-            <g class="part" data-drop="drop10"><svg x="1415" y="485" width="150" height="150" viewBox="264.5 20.55 198 198"><image href="./assets/drops/state-default-cyan.svg" width="723.065" height="237.551" /></svg></g>
-            <g class="part" data-drop="drop11"><svg x="1035" y="782.13" width="150" height="155.74" viewBox="0 0 210.5 218.55"><image href="./assets/drops/state-default-cyan.svg" width="723.065" height="237.551" /></svg></g>
-            <g class="part" data-drop="drop17"><svg x="345" y="95" width="150" height="150" viewBox="264.5 20.55 198 198"><image href="./assets/drops/state-default-cyan.svg" width="723.065" height="237.551" /></svg></g>
-            <g class="part" data-drop="drop18"><svg x="782.5" y="127.57" width="195" height="204.85" viewBox="516.5 20.55 206.56 217"><image href="./assets/drops/state-default-cyan.svg" width="723.065" height="237.551" /></svg></g>
-            <g class="part" data-drop="drop19"><svg x="1032.5" y="478.77" width="195" height="202.46" viewBox="0 0 210.5 218.55"><image href="./assets/drops/state-default-cyan.svg" width="723.065" height="237.551" /></svg></g>
-            <g class="part" data-drop="drop20"><svg x="365.5" y="631.23" width="169" height="177.54" viewBox="516.5 20.55 206.56 217"><image href="./assets/drops/state-default-cyan.svg" width="723.065" height="237.551" /></svg></g>
-            <g class="part" data-drop="drop21"><svg x="158.5" y="318.5" width="143" height="143" viewBox="264.5 20.55 198 198"><image href="./assets/drops/state-default-cyan.svg" width="723.065" height="237.551" /></svg></g>
-            <g class="part" data-drop="drop22"><svg x="652" y="419.02" width="156" height="161.97" viewBox="0 0 210.5 218.55"><image href="./assets/drops/state-default-cyan.svg" width="723.065" height="237.551" /></svg></g>
-            <g class="part" data-drop="drop23"><svg x="1295.5" y="221.23" width="169" height="177.54" viewBox="516.5 20.55 206.56 217"><image href="./assets/drops/state-default-cyan.svg" width="723.065" height="237.551" /></svg></g>
-            <g class="part" data-drop="drop24"><svg x="928.5" y="628.5" width="143" height="143" viewBox="264.5 20.55 198 198"><image href="./assets/drops/state-default-cyan.svg" width="723.065" height="237.551" /></svg></g>
-            <g class="part" data-drop="drop25"><svg x="182" y="579.02" width="156" height="161.97" viewBox="0 0 210.5 218.55"><image href="./assets/drops/state-default-cyan.svg" width="723.065" height="237.551" /></svg></g>
-            <g class="part" data-drop="drop26"><svg x="1325" y="825" width="130" height="130" viewBox="264.5 20.55 198 198"><image href="./assets/drops/state-default-cyan.svg" width="723.065" height="237.551" /></svg></g>
-            <g class="part" data-drop="drop27"><svg x="1002" y="118.06" width="156" height="163.88" viewBox="516.5 20.55 206.56 217"><image href="./assets/drops/state-default-cyan.svg" width="723.065" height="237.551" /></svg></g>
-            <g class="part" data-drop="drop12"><svg x="-165" y="395" width="330" height="330" viewBox="264.5 20.55 198 198"><image href="./assets/drops/state-default-cyan.svg" width="723.065" height="237.551" /></svg></g>
-            <g class="part" data-drop="drop13"><svg x="1352" y="-28.08" width="320" height="336.17" viewBox="516.5 20.55 206.56 217"><image href="./assets/drops/state-default-cyan.svg" width="723.065" height="237.551" /></svg></g>
-            <g class="part" data-drop="drop14"><svg x="695" y="810.69" width="330" height="342.62" viewBox="0 0 210.5 218.55"><image href="./assets/drops/state-default-cyan.svg" width="723.065" height="237.551" /></svg></g>
-            <g class="part" data-drop="drop15"><svg x="1362" y="772.42" width="300" height="315.16" viewBox="516.5 20.55 206.56 217"><image href="./assets/drops/state-default-cyan.svg" width="723.065" height="237.551" /></svg></g>
-            <g class="part" data-drop="drop16"><svg x="-150" y="-155.74" width="300" height="311.47" viewBox="0 0 210.5 218.55"><image href="./assets/drops/state-default-cyan.svg" width="723.065" height="237.551" /></svg></g>
-            <g class="part" data-drop="drop28"><svg x="450" y="-150" width="300" height="300" viewBox="264.5 20.55 198 198"><image href="./assets/drops/state-default-cyan.svg" width="723.065" height="237.551" /></svg></g>
-            <g class="part" data-drop="drop29"><svg x="-150" y="824.42" width="300" height="315.16" viewBox="516.5 20.55 206.56 217"><image href="./assets/drops/state-default-cyan.svg" width="723.065" height="237.551" /></svg></g>
-            <g class="part" data-drop="drop30"><svg x="1372" y="254.65" width="280" height="290.71" viewBox="0 0 210.5 218.55"><image href="./assets/drops/state-default-cyan.svg" width="723.065" height="237.551" /></svg></g>
-            <g class="part" data-drop="drop31"><svg x="240" y="842" width="280" height="280" viewBox="264.5 20.55 198 198"><image href="./assets/drops/state-default-cyan.svg" width="723.065" height="237.551" /></svg></g>
-            <g class="part" data-drop="drop32"><svg x="1010" y="-145.35" width="280" height="290.71" viewBox="0 0 210.5 218.55"><image href="./assets/drops/state-default-cyan.svg" width="723.065" height="237.551" /></svg></g>
+            <g class="part" data-drop="drop2"><svg x="1143" y="233" width="214" height="214" viewBox="544.5 60.55 198 198"><image href="./assets/drops/drop-cyan.svg" width="1003.06" height="290.485" /></svg></g>
+            <g class="part" data-drop="drop5"><svg x="56" y="756" width="188" height="188" viewBox="544.5 60.55 198 198"><image href="./assets/drops/drop-cyan.svg" width="1003.06" height="290.485" /></svg></g>
+            <g class="part" data-drop="drop7"><svg x="528.5" y="828.5" width="143" height="143" viewBox="544.5 60.55 198 198"><image href="./assets/drops/drop-cyan.svg" width="1003.06" height="290.485" /></svg></g>
+            <g class="part" data-drop="drop20"><svg x="678.5" y="428.5" width="143" height="143" viewBox="544.5 60.55 198 198"><image href="./assets/drops/drop-cyan.svg" width="1003.06" height="290.485" /></svg></g>
+            <g class="part" data-drop="drop12"><svg x="-165" y="395" width="330" height="330" viewBox="544.5 60.55 198 198"><image href="./assets/drops/drop-cyan.svg" width="1003.06" height="290.485" /></svg></g>
+            <g class="part" data-drop="drop28"><svg x="450" y="-150" width="300" height="300" viewBox="544.5 60.55 198 198"><image href="./assets/drops/drop-cyan.svg" width="1003.06" height="290.485" /></svg></g>
           </g>
           <g class="active" filter="url(#goo-inner)">
-            <!-- 같은 색 방울 사이의 목 (script.js 14번이 그림) -->
-            <path class="neck-cyan" d="" fill="#99CAC9" />
+            <path class="neck-cyan" d="" fill="#78F4FF" />
           </g>
         </g>
 
-        <!-- 층 5 : eye — 흰 하이라이트 (필터 없이 맨 위에, 작은 모양이 뭉개지지 않게) -->
+        <!-- blue : 파랑 방울 -->
+        <g class="goo goo-blue" data-layer="blue">
+          <g class="idle">
+            <g class="part" data-drop="drop6"><svg x="549" y="234.4" width="182" height="191.2" viewBox="796.5 60.55 206.56 217"><image href="./assets/drops/drop-blue.svg" width="1003.06" height="290.485" /></svg></g>
+            <g class="part" data-drop="drop9"><svg x="-1" y="144.91" width="162" height="170.19" viewBox="796.5 60.55 206.56 217"><image href="./assets/drops/drop-blue.svg" width="1003.06" height="290.485" /></svg></g>
+            <g class="part" data-drop="drop18"><svg x="782.5" y="127.57" width="195" height="204.86" viewBox="796.5 60.55 206.56 217"><image href="./assets/drops/drop-blue.svg" width="1003.06" height="290.485" /></svg></g>
+            <g class="part" data-drop="drop17"><svg x="405" y="611.21" width="150" height="157.58" viewBox="796.5 60.55 206.56 217"><image href="./assets/drops/drop-blue.svg" width="1003.06" height="290.485" /></svg></g>
+            <g class="part" data-drop="drop13"><svg x="1352" y="-28.09" width="320" height="336.17" viewBox="796.5 60.55 206.56 217"><image href="./assets/drops/drop-blue.svg" width="1003.06" height="290.485" /></svg></g>
+            <g class="part" data-drop="drop15"><svg x="1362" y="772.42" width="300" height="315.16" viewBox="796.5 60.55 206.56 217"><image href="./assets/drops/drop-blue.svg" width="1003.06" height="290.485" /></svg></g>
+            <g class="part" data-drop="drop29"><svg x="-150" y="824.42" width="300" height="315.16" viewBox="796.5 60.55 206.56 217"><image href="./assets/drops/drop-blue.svg" width="1003.06" height="290.485" /></svg></g>
+          </g>
+          <g class="active" filter="url(#goo-inner)">
+            <path class="neck-blue" d="" fill="#009DFF" />
+          </g>
+        </g>
+
+        <!-- eye : 흰 빛 반사 -->
         <g class="eye" data-layer="eye">
-            <g class="part" data-drop="drop1"><svg x="206.5" y="391.78" width="247" height="256.44" viewBox="0 0 210.5 218.55"><image href="./assets/drops/state-default-eye.svg" width="723.065" height="237.551" /></svg></g>
-            <g class="part" data-drop="drop2"><svg x="1143" y="233" width="214" height="214" viewBox="264.5 20.55 198 198"><image href="./assets/drops/state-default-eye.svg" width="723.065" height="237.551" /></svg></g>
-            <g class="part" data-drop="drop3"><svg x="716" y="550.24" width="228" height="239.52" viewBox="516.5 20.55 206.56 217"><image href="./assets/drops/state-default-eye.svg" width="723.065" height="237.551" /></svg></g>
-            <g class="part" data-drop="drop4"><svg x="1183" y="638.91" width="214" height="222.18" viewBox="0 0 210.5 218.55"><image href="./assets/drops/state-default-eye.svg" width="723.065" height="237.551" /></svg></g>
-            <g class="part" data-drop="drop5"><svg x="56" y="756" width="188" height="188" viewBox="264.5 20.55 198 198"><image href="./assets/drops/state-default-eye.svg" width="723.065" height="237.551" /></svg></g>
-            <g class="part" data-drop="drop6"><svg x="549" y="234.4" width="182" height="191.2" viewBox="516.5 20.55 206.56 217"><image href="./assets/drops/state-default-eye.svg" width="723.065" height="237.551" /></svg></g>
-            <g class="part" data-drop="drop7"><svg x="528.5" y="828.5" width="143" height="143" viewBox="264.5 20.55 198 198"><image href="./assets/drops/state-default-eye.svg" width="723.065" height="237.551" /></svg></g>
-            <g class="part" data-drop="drop8"><svg x="918.5" y="375.77" width="143" height="148.47" viewBox="0 0 210.5 218.55"><image href="./assets/drops/state-default-eye.svg" width="723.065" height="237.551" /></svg></g>
-            <g class="part" data-drop="drop9"><svg x="-1" y="144.91" width="162" height="170.19" viewBox="516.5 20.55 206.56 217"><image href="./assets/drops/state-default-eye.svg" width="723.065" height="237.551" /></svg></g>
-            <g class="part" data-drop="drop10"><svg x="1415" y="485" width="150" height="150" viewBox="264.5 20.55 198 198"><image href="./assets/drops/state-default-eye.svg" width="723.065" height="237.551" /></svg></g>
-            <g class="part" data-drop="drop11"><svg x="1035" y="782.13" width="150" height="155.74" viewBox="0 0 210.5 218.55"><image href="./assets/drops/state-default-eye.svg" width="723.065" height="237.551" /></svg></g>
-            <g class="part" data-drop="drop17"><svg x="345" y="95" width="150" height="150" viewBox="264.5 20.55 198 198"><image href="./assets/drops/state-default-eye.svg" width="723.065" height="237.551" /></svg></g>
-            <g class="part" data-drop="drop18"><svg x="782.5" y="127.57" width="195" height="204.85" viewBox="516.5 20.55 206.56 217"><image href="./assets/drops/state-default-eye.svg" width="723.065" height="237.551" /></svg></g>
-            <g class="part" data-drop="drop19"><svg x="1032.5" y="478.77" width="195" height="202.46" viewBox="0 0 210.5 218.55"><image href="./assets/drops/state-default-eye.svg" width="723.065" height="237.551" /></svg></g>
-            <g class="part" data-drop="drop20"><svg x="365.5" y="631.23" width="169" height="177.54" viewBox="516.5 20.55 206.56 217"><image href="./assets/drops/state-default-eye.svg" width="723.065" height="237.551" /></svg></g>
-            <g class="part" data-drop="drop21"><svg x="158.5" y="318.5" width="143" height="143" viewBox="264.5 20.55 198 198"><image href="./assets/drops/state-default-eye.svg" width="723.065" height="237.551" /></svg></g>
-            <g class="part" data-drop="drop22"><svg x="652" y="419.02" width="156" height="161.97" viewBox="0 0 210.5 218.55"><image href="./assets/drops/state-default-eye.svg" width="723.065" height="237.551" /></svg></g>
-            <g class="part" data-drop="drop23"><svg x="1295.5" y="221.23" width="169" height="177.54" viewBox="516.5 20.55 206.56 217"><image href="./assets/drops/state-default-eye.svg" width="723.065" height="237.551" /></svg></g>
-            <g class="part" data-drop="drop24"><svg x="928.5" y="628.5" width="143" height="143" viewBox="264.5 20.55 198 198"><image href="./assets/drops/state-default-eye.svg" width="723.065" height="237.551" /></svg></g>
-            <g class="part" data-drop="drop25"><svg x="182" y="579.02" width="156" height="161.97" viewBox="0 0 210.5 218.55"><image href="./assets/drops/state-default-eye.svg" width="723.065" height="237.551" /></svg></g>
-            <g class="part" data-drop="drop26"><svg x="1325" y="825" width="130" height="130" viewBox="264.5 20.55 198 198"><image href="./assets/drops/state-default-eye.svg" width="723.065" height="237.551" /></svg></g>
-            <g class="part" data-drop="drop27"><svg x="1002" y="118.06" width="156" height="163.88" viewBox="516.5 20.55 206.56 217"><image href="./assets/drops/state-default-eye.svg" width="723.065" height="237.551" /></svg></g>
-            <g class="part" data-drop="drop12"><svg x="-165" y="395" width="330" height="330" viewBox="264.5 20.55 198 198"><image href="./assets/drops/state-default-eye.svg" width="723.065" height="237.551" /></svg></g>
-            <g class="part" data-drop="drop13"><svg x="1352" y="-28.08" width="320" height="336.17" viewBox="516.5 20.55 206.56 217"><image href="./assets/drops/state-default-eye.svg" width="723.065" height="237.551" /></svg></g>
-            <g class="part" data-drop="drop14"><svg x="695" y="810.69" width="330" height="342.62" viewBox="0 0 210.5 218.55"><image href="./assets/drops/state-default-eye.svg" width="723.065" height="237.551" /></svg></g>
-            <g class="part" data-drop="drop15"><svg x="1362" y="772.42" width="300" height="315.16" viewBox="516.5 20.55 206.56 217"><image href="./assets/drops/state-default-eye.svg" width="723.065" height="237.551" /></svg></g>
-            <g class="part" data-drop="drop16"><svg x="-150" y="-155.74" width="300" height="311.47" viewBox="0 0 210.5 218.55"><image href="./assets/drops/state-default-eye.svg" width="723.065" height="237.551" /></svg></g>
-            <g class="part" data-drop="drop28"><svg x="450" y="-150" width="300" height="300" viewBox="264.5 20.55 198 198"><image href="./assets/drops/state-default-eye.svg" width="723.065" height="237.551" /></svg></g>
-            <g class="part" data-drop="drop29"><svg x="-150" y="824.42" width="300" height="315.16" viewBox="516.5 20.55 206.56 217"><image href="./assets/drops/state-default-eye.svg" width="723.065" height="237.551" /></svg></g>
-            <g class="part" data-drop="drop30"><svg x="1372" y="254.65" width="280" height="290.71" viewBox="0 0 210.5 218.55"><image href="./assets/drops/state-default-eye.svg" width="723.065" height="237.551" /></svg></g>
-            <g class="part" data-drop="drop31"><svg x="240" y="842" width="280" height="280" viewBox="264.5 20.55 198 198"><image href="./assets/drops/state-default-eye.svg" width="723.065" height="237.551" /></svg></g>
-            <g class="part" data-drop="drop32"><svg x="1010" y="-145.35" width="280" height="290.71" viewBox="0 0 210.5 218.55"><image href="./assets/drops/state-default-eye.svg" width="723.065" height="237.551" /></svg></g>
+            <g class="part" data-drop="drop1"><svg x="206.5" y="393.54" width="247" height="252.93" viewBox="280 43 210.5 215.55"><image href="./assets/drops/drop-eye.svg" width="1003.06" height="290.485" /></svg></g>
+            <g class="part" data-drop="drop2"><svg x="1143" y="233" width="214" height="214" viewBox="544.5 60.55 198 198"><image href="./assets/drops/drop-eye.svg" width="1003.06" height="290.485" /></svg></g>
+            <g class="part" data-drop="drop3"><svg x="716" y="560.64" width="228" height="218.73" viewBox="37.71 41.82 211.76 203.15"><image href="./assets/drops/drop-eye.svg" width="1003.06" height="290.485" /></svg></g>
+            <g class="part" data-drop="drop4"><svg x="1183" y="640.43" width="214" height="219.13" viewBox="280 43 210.5 215.55"><image href="./assets/drops/drop-eye.svg" width="1003.06" height="290.485" /></svg></g>
+            <g class="part" data-drop="drop5"><svg x="56" y="756" width="188" height="188" viewBox="544.5 60.55 198 198"><image href="./assets/drops/drop-eye.svg" width="1003.06" height="290.485" /></svg></g>
+            <g class="part" data-drop="drop6"><svg x="549" y="234.4" width="182" height="191.2" viewBox="796.5 60.55 206.56 217"><image href="./assets/drops/drop-eye.svg" width="1003.06" height="290.485" /></svg></g>
+            <g class="part" data-drop="drop7"><svg x="528.5" y="828.5" width="143" height="143" viewBox="544.5 60.55 198 198"><image href="./assets/drops/drop-eye.svg" width="1003.06" height="290.485" /></svg></g>
+            <g class="part" data-drop="drop8"><svg x="918.5" y="381.41" width="143" height="137.19" viewBox="37.71 41.82 211.76 203.15"><image href="./assets/drops/drop-eye.svg" width="1003.06" height="290.485" /></svg></g>
+            <g class="part" data-drop="drop9"><svg x="-1" y="144.91" width="162" height="170.19" viewBox="796.5 60.55 206.56 217"><image href="./assets/drops/drop-eye.svg" width="1003.06" height="290.485" /></svg></g>
+            <g class="part" data-drop="drop10"><svg x="1415" y="488.05" width="150" height="143.9" viewBox="37.71 41.82 211.76 203.15"><image href="./assets/drops/drop-eye.svg" width="1003.06" height="290.485" /></svg></g>
+            <g class="part" data-drop="drop11"><svg x="1035" y="783.2" width="150" height="153.6" viewBox="280 43 210.5 215.55"><image href="./assets/drops/drop-eye.svg" width="1003.06" height="290.485" /></svg></g>
+            <g class="part" data-drop="drop18"><svg x="782.5" y="127.57" width="195" height="204.86" viewBox="796.5 60.55 206.56 217"><image href="./assets/drops/drop-eye.svg" width="1003.06" height="290.485" /></svg></g>
+            <g class="part" data-drop="drop19"><svg x="1032.5" y="480.16" width="195" height="199.68" viewBox="280 43 210.5 215.55"><image href="./assets/drops/drop-eye.svg" width="1003.06" height="290.485" /></svg></g>
+            <g class="part" data-drop="drop23"><svg x="1295.5" y="228.94" width="169" height="162.13" viewBox="37.71 41.82 211.76 203.15"><image href="./assets/drops/drop-eye.svg" width="1003.06" height="290.485" /></svg></g>
+            <g class="part" data-drop="drop17"><svg x="405" y="611.21" width="150" height="157.58" viewBox="796.5 60.55 206.56 217"><image href="./assets/drops/drop-eye.svg" width="1003.06" height="290.485" /></svg></g>
+            <g class="part" data-drop="drop20"><svg x="678.5" y="428.5" width="143" height="143" viewBox="544.5 60.55 198 198"><image href="./assets/drops/drop-eye.svg" width="1003.06" height="290.485" /></svg></g>
+            <g class="part" data-drop="drop21"><svg x="345" y="103.2" width="150" height="153.6" viewBox="280 43 210.5 215.55"><image href="./assets/drops/drop-eye.svg" width="1003.06" height="290.485" /></svg></g>
+            <g class="part" data-drop="drop22"><svg x="1105" y="68.05" width="150" height="143.9" viewBox="37.71 41.82 211.76 203.15"><image href="./assets/drops/drop-eye.svg" width="1003.06" height="290.485" /></svg></g>
+            <g class="part" data-drop="drop12"><svg x="-165" y="395" width="330" height="330" viewBox="544.5 60.55 198 198"><image href="./assets/drops/drop-eye.svg" width="1003.06" height="290.485" /></svg></g>
+            <g class="part" data-drop="drop13"><svg x="1352" y="-28.09" width="320" height="336.17" viewBox="796.5 60.55 206.56 217"><image href="./assets/drops/drop-eye.svg" width="1003.06" height="290.485" /></svg></g>
+            <g class="part" data-drop="drop14"><svg x="695" y="813.04" width="330" height="337.92" viewBox="280 43 210.5 215.55"><image href="./assets/drops/drop-eye.svg" width="1003.06" height="290.485" /></svg></g>
+            <g class="part" data-drop="drop15"><svg x="1362" y="772.42" width="300" height="315.16" viewBox="796.5 60.55 206.56 217"><image href="./assets/drops/drop-eye.svg" width="1003.06" height="290.485" /></svg></g>
+            <g class="part" data-drop="drop16"><svg x="-150" y="-143.9" width="300" height="287.8" viewBox="37.71 41.82 211.76 203.15"><image href="./assets/drops/drop-eye.svg" width="1003.06" height="290.485" /></svg></g>
+            <g class="part" data-drop="drop28"><svg x="450" y="-150" width="300" height="300" viewBox="544.5 60.55 198 198"><image href="./assets/drops/drop-eye.svg" width="1003.06" height="290.485" /></svg></g>
+            <g class="part" data-drop="drop29"><svg x="-150" y="824.42" width="300" height="315.16" viewBox="796.5 60.55 206.56 217"><image href="./assets/drops/drop-eye.svg" width="1003.06" height="290.485" /></svg></g>
         </g>
 
       </svg>
 
-      <!-- 레이어 3 : 전시 정보 (모든 텍스트) — 항상 방울 위
-           pointer-events: none → 글자가 마우스 인터랙션을 막지 않음
-           t1 ~ t4 : 나타나는 순서 -->
+      <!-- 레이어 3 : 전시 정보 (t1 ~ t4 : 나타나는 순서) -->
       <section class="info">
-        <!-- class 이름 = style.css 맨 위 "글자 조절판" 변수 이름 (예: class="drop" → --drop-x · --drop-y · --drop-size · --drop-ls) -->
-        <h1 class="drop fade t1">A DROP</h1>
-        <p class="of fade t1">of</p>
-        <p class="time fade t1">TIME</p>
+        <div class="title">
+          <h1 class="drop fade t1">A DROP</h1>
+          <p class="of fade t1">of</p>
+          <p class="time fade t1">TIME</p>
+        </div>
 
         <p class="artist fade t2">KIM TSCHANG-YEUL</p>
 
@@ -303,7 +185,6 @@
         <p class="tagline-1 fade t3">Drops that form, spread,</p>
         <p class="tagline-2 fade t3">merge, and part</p>
 
-        <!-- Figma 문구는 "(19 PM)" 이지만 영어 오기라서 "(7 PM)"으로 씀 -->
         <p class="time-pm fade t4">-  (19 PM)</p>
         <p class="time-am fade t4">(10 AM)</p>
 
